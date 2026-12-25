@@ -24,6 +24,11 @@ class CategoryArticleController extends Controller
      */
     public function update(Request $request, Category $category)
     {
+        $request->validate([
+            'articles' => ['nullable', 'array'],
+            'articles.*' => ['integer', 'exists:articles,id'],
+        ]);
+
         $category->articles()->sync($request->articles ?? []);
 
         session()->flash('success', 'Categoria atualizada com sucesso !');

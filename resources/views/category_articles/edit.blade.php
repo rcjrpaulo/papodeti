@@ -1,6 +1,8 @@
 @extends('layouts.app')
 @section('content')
     <div class="container">
+        @include('layouts.errors')
+
         <form action="{{ route('category_articles.update', $category->id) }}" method="POST">
             @method('PUT')
             @csrf

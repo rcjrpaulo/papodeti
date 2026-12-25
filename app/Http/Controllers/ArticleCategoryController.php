@@ -30,6 +30,11 @@ class ArticleCategoryController extends Controller
      */
     public function update(Request $request, Article $article)
     {
+        $request->validate([
+            'categories' => ['nullable', 'array'],
+            'categories.*' => ['integer', 'exists:categories,id'],
+        ]);
+
         $article->categories()->sync($request->categories ?? []);
 
         session()->flash('success', 'Artigo atualizado com sucesso !');

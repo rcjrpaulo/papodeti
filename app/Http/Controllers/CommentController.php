@@ -42,6 +42,11 @@ class CommentController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate([
+            'content' => ['required', 'string'],
+            'article_id' => ['required', 'integer', 'exists:articles,id'],
+        ]);
+
         $createData = $request->only('content', 'user_id', 'article_id');
         $createData['user_id'] = auth()->user()->id;
 
@@ -85,6 +90,12 @@ class CommentController extends Controller
      */
     public function update(Request $request, Comment $comment)
     {
+        $request->validate([
+            'content' => ['sometimes', 'required', 'string'],
+            'article_id' => ['sometimes', 'required', 'integer', 'exists:articles,id'],
+            'user_id' => ['sometimes', 'required', 'integer', 'exists:users,id'],
+        ]);
+
         $comment->update($request->only('content', 'user_id', 'article_id'));
 
         session()->flash('success', 'Comentário atualizado com sucesso !');

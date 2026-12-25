@@ -1,6 +1,8 @@
 @extends('layouts.app')
 @section('content')
     <div class="container">
+        @include('layouts.errors')
+
         <form action="{{ route('articles.update', $article->id) }}" method="POST">
             @method('PUT')
             @csrf
@@ -17,8 +19,8 @@
             </div>
 
             <div class="mb-3">
-                <label for="name" class="form-label">Autor</label>
-                <input type="text" class="form-control" id="name" name="name" value="{{ $article->title }}" disabled>
+                <label for="author" class="form-label">Autor</label>
+                <input type="text" class="form-control" id="author" name="author" value="{{ $article->user->name ?? '' }}" disabled>
             </div>
 
 

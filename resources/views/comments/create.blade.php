@@ -2,6 +2,8 @@
 
 @section('content')
     <div class="container">
+        @include('layouts.errors')
+
         <form action="{{ route('comments.store') }}" method="POST">
             @csrf
             <h1>Criar Comentário</h1>

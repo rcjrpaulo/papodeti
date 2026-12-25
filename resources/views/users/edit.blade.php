@@ -2,6 +2,8 @@
 
 @section('content')
     <div class="container">
+        @include('layouts.errors')
+
         <form action="{{ route('users.update', $user->id) }}" method="POST">
             @method('PUT')
             @csrf

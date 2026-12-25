@@ -2,6 +2,8 @@
 
 @section('content')
     <div class="container">
+        @include('layouts.errors')
+
         <form action="{{ route('categories.store') }}" method="POST">
             @csrf
             <h1>Criar Categoria</h1>

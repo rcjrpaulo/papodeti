@@ -78,6 +78,104 @@ docker run --cpus=2 --memory=2g --rm -v "$PWD":/app papodeti php artisan test
 php artisan test
 ```
 
+### Cobertura
+
+`composer test:coverage` roda os testes medindo a cobertura e **falha se ela ficar abaixo de 99%**.
+Entram na conta `app/`, `routes/`, `database/factories` e `database/seeders`. Ficam de fora
+`config/`, `bootstrap/`, as migrations e as telas (Blade), que não têm regra do projeto em PHP.
+
+Precisa da extensão pcov ou Xdebug. Com Docker, o `Dockerfile.coverage` já traz o pcov (em PHP 8.5,
+porque o pcov ainda não tem versão estável para o PHP 8.6):
+
+```bash
+docker build -t papodeti-cobertura -f Dockerfile.coverage .
+docker run --cpus=2 --memory=2g --rm -v "$PWD":/app papodeti-cobertura
+```
+
+Sem Docker, com pcov, aponte o `pcov.directory` do `php.ini` para a pasta do projeto (o padrão dele
+olha só para `app/`) e rode `composer test:coverage`. Para ver o relatório do PHPUnit com classes,
+métodos e linhas: `vendor/bin/phpunit --coverage-text`.
+
+## Regras de negócio
+
+Cada regra aponta para o arquivo onde ela está no código.
+
+### Acesso
+
+- A página inicial, o login, o cadastro e o "esqueci minha senha" são públicos. Todo o resto exige
+  login; sem login, a pessoa é mandada para `/login` (`routes/web.php`).
+- Qualquer pessoa pode se cadastrar. Nome obrigatório (até 255 letras), e-mail válido e que ainda não
+  exista, senha com pelo menos 8 caracteres e digitada duas vezes
+  (`app/Http/Controllers/Auth/RegisterController.php`).
+- Quem se cadastra nunca entra como admin: o cadastro só grava nome, e-mail e senha, e `is_admin`
+  nasce falso (`RegisterController::create` e a migration de `users`).
+- Depois do login a pessoa vai sempre para `/home` (`LoginController::authenticated`). Depois de
+  5 senhas erradas seguidas, o login fica bloqueado por 1 minuto (padrão do `laravel/ui`).
+- Não existe nível de permissão. Qualquer usuário logado vê, cria, edita e apaga tudo. O campo
+  `is_admin` é só uma informação do usuário e não bloqueia nada (não há policies nem gates).
+- A confirmação de e-mail não está ligada (`Auth::routes()` sem a opção `verify`).
+
+### Usuários
+
+- O painel não cria usuário: `/users/create` e `POST /users` só devolvem a pessoa para a tela
+  anterior. Usuário novo só pelo cadastro (`UserController::create` e `store`).
+- Para editar: nome obrigatório; e-mail obrigatório, válido e que não seja de outro usuário (pode
+  manter o próprio); campo admin obrigatório (`app/Http/Requests/UserUpdateRequest.php`). Essa tela
+  não muda a senha.
+- Ninguém apaga a si mesmo (`UserController::destroy`).
+- Apagar usuário é exclusão lógica (`SoftDeletes` em `app/Models/User.php`): ele some das listas,
+  não consegue mais entrar, e os artigos e comentários dele continuam, com o autor em branco.
+- `User::admin()` e `User::notAdmin()` filtram quem é e quem não é admin.
+- A senha é guardada com hash e nunca aparece quando o usuário vira array ou JSON.
+- Um usuário tem muitos comentários (`User::comments`).
+
+### Artigos
+
+- Título e conteúdo são obrigatórios. O autor é sempre o usuário logado, mesmo que o formulário
+  mande outro (`ArticleController::store`).
+- Na edição, o que for enviado não pode vir vazio. Dá para trocar o autor, desde que o usuário
+  exista (`ArticleController::update`).
+- Apagar artigo é exclusão lógica; os comentários dele continuam (`app/Models/Article.php`).
+- Um artigo pertence a um usuário, tem muitos comentários e muitas categorias (tabela
+  `article_category`).
+- `$article->titulo_maiusculo` devolve o título em letras maiúsculas.
+
+### Categorias
+
+- Nome obrigatório (`CategoryController`).
+- Apagar categoria é exclusão lógica; ela some das listas e das categorias dos artigos
+  (`app/Models/Category.php`).
+- Artigos e categorias se ligam nos dois sentidos: "categorias do artigo"
+  (`ArticleCategoryController`) e "artigos da categoria" (`CategoryArticleController`). Salvar
+  troca a lista inteira pelo que estiver marcado; sem nada marcado, todas as ligações saem. Só
+  entram artigos e categorias que existem.
+
+### Comentários
+
+- Texto e artigo são obrigatórios, e o artigo precisa existir. O autor é sempre o usuário logado
+  (`CommentController::store`).
+- Na edição dá para mudar o texto, o artigo e o autor, desde que existam (`CommentController::update`).
+- Apagar comentário apaga de verdade, sem exclusão lógica (`app/Models/Comment.php`).
+- A lista mostra só os 30 primeiros caracteres de cada comentário
+  (`resources/views/comments/index.blade.php`).
+- `$comment->userAdmin` devolve o autor só se ele for admin; `$comment->userNotAdmin`, só se não for.
+
+### Dados de exemplo
+
+O seed (`database/seeders`) cria o admin `admin@admin.com`, mais 11 usuários (todos com a senha
+`admin`), 30 categorias, 200 artigos com até duas categorias cada e 300 comentários.
+
+## Correções feitas na revisão de dezembro de 2026
+
+- Editar um usuário sem trocar o e-mail dava "e-mail já existe". Agora o próprio e-mail é aceito.
+- Enviar formulário de artigo, categoria ou comentário com campo vazio, ou ligar um artigo a uma
+  categoria que não existe, dava erro 500. Agora volta para o formulário com a mensagem do erro.
+- Os formulários passaram a mostrar os erros de validação (antes a tela voltava sem dizer nada).
+- As telas de detalhe e de edição do artigo mostravam o título no campo "Autor". Agora mostram o
+  nome do autor.
+- O login não trocava o identificador da sessão nem zerava a contagem de senhas erradas. Agora faz
+  as duas coisas e continua levando para `/home`.
+
 ## Estrutura
 
 - `app/Models`: `User`, `Article`, `Category` e `Comment`.
@@ -85,4 +183,4 @@ php artisan test
 - `routes/web.php`: todas as rotas; fora a página inicial e o login, tudo exige usuário logado.
 - `database/`: migrations, factories e seeders.
 - `resources/views`: telas em Blade com Bootstrap.
-- `tests/`: testes de cada rota.
+- `tests/Feature`: testes de cada rota. `tests/Unit`: testes dos models.

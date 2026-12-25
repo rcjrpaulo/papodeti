@@ -2,6 +2,8 @@
 
 @section('content')
     <div class="container">
+        @include('layouts.errors')
+
         <form action="{{ route('articles.store') }}" method="POST">
             @csrf
             <h1>Criar Artigo</h1>

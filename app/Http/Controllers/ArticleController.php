@@ -37,6 +37,11 @@ class ArticleController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate([
+            'title' => ['required', 'string'],
+            'content' => ['required', 'string'],
+        ]);
+
         $createData = $request->only('title', 'content', 'user_id');
         $createData['user_id'] = auth()->user()->id;
         Article::create($createData);
@@ -77,6 +82,12 @@ class ArticleController extends Controller
      */
     public function update(Request $request, Article $article)
     {
+        $request->validate([
+            'title' => ['sometimes', 'required', 'string'],
+            'content' => ['sometimes', 'required', 'string'],
+            'user_id' => ['sometimes', 'required', 'integer', 'exists:users,id'],
+        ]);
+
         $article->update($request->only('title', 'content', 'user_id'));
 
         session()->flash('success', 'Artigo atualizado com sucesso !');

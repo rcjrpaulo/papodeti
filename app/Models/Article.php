@@ -2,19 +2,18 @@
 
 namespace App\Models;
 
+use Database\Factories\ArticleFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
+#[Fillable(['title', 'content', 'user_id'])]
 class Article extends Model
 {
-    use SoftDeletes;
-
-    protected $fillable = [
-        'title',
-        'content',
-        'user_id',
-    ];
+    /** @use HasFactory<ArticleFactory> */
+    use HasFactory, SoftDeletes;
 
     public function user()
     {

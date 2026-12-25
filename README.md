@@ -1,61 +1,88 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# Papo de TI
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/d/total.svg" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/v/stable.svg" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/license.svg" alt="License"></a>
-</p>
+Projeto de estudo em Laravel, criado em 2021: um painel simples, com login, para cadastrar
+**artigos**, **categorias**, **comentários** e **usuários**. Serviu para praticar migrations,
+factories, seeders, relacionamentos do Eloquent (um-para-muitos e muitos-para-muitos), scopes,
+accessors e testes (TDD).
 
-## About Laravel
+Em dezembro de 2026 o projeto foi atualizado do Laravel 7 para as versões atuais de tudo.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| O quê | Versão |
+| --- | --- |
+| PHP | 8.6 |
+| Laravel | 13 |
+| laravel/ui (telas de login e cadastro) | 4 |
+| PHPUnit | 13 |
+| Vite + laravel-vite-plugin | 8 / 3 |
+| Bootstrap | 5.3 |
+| Sass | 1.x (o Vite 8 e o Bootstrap 5 ainda não aceitam o Sass 2) |
+| Node (só para compilar o front-end) | 24 |
+| Banco de dados | SQLite (padrão) ou MySQL |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Como rodar com Docker
 
-## Learning Laravel
+Não precisa ter PHP nem Composer instalados, só o Docker. O `Dockerfile` monta uma imagem com
+PHP 8.6, as extensões que o Laravel precisa e o Composer.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+```bash
+# 1. Imagem com PHP e Composer
+docker build -t papodeti .
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+# 2. Dependências do PHP e configuração
+docker run --cpus=2 --memory=2g --rm -v "$PWD":/app papodeti composer install
+cp .env.example .env
+docker run --cpus=2 --memory=2g --rm -v "$PWD":/app papodeti php artisan key:generate
 
-## Laravel Sponsors
+# 3. Banco (SQLite em database/database.sqlite) com dados de exemplo
+docker run --cpus=2 --memory=2g --rm -v "$PWD":/app papodeti php artisan migrate:fresh --seed
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+# 4. Front-end (CSS e JS em public/build)
+docker run --cpus=2 --memory=2g --rm -v "$PWD":/app -w /app node:24-alpine sh -c "npm ci && npm run build"
 
-### Premium Partners
+# 5. Servidor em http://localhost:8000
+docker run --cpus=2 --memory=2g --rm -p 8000:8000 -v "$PWD":/app papodeti
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[OP.GG](https://op.gg)**
+Login de exemplo criado pelo seed: `admin@admin.com`, senha `admin`.
 
-## Contributing
+## Como rodar sem Docker
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Precisa de PHP 8.4 ou mais novo (com as extensões `mbstring` e `pdo_sqlite`), Composer e Node 24.
 
-## Code of Conduct
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate:fresh --seed
+npm ci
+npm run build
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Para mexer no front-end com recarga automática, rode `npm run dev` junto com o `php artisan serve`.
 
-## Security Vulnerabilities
+Para usar MySQL no lugar do SQLite, troque as variáveis `DB_*` no `.env` (a imagem do Docker já
+tem a extensão `pdo_mysql`).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Testes
 
-## License
+Os testes usam SQLite em memória e não dependem do build do front-end.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+# com Docker
+docker run --cpus=2 --memory=2g --rm -v "$PWD":/app papodeti php artisan test
+
+# sem Docker
+php artisan test
+```
+
+## Estrutura
+
+- `app/Models`: `User`, `Article`, `Category` e `Comment`.
+- `app/Http/Controllers`: um controller por recurso, mais os dois que ligam artigos e categorias.
+- `routes/web.php`: todas as rotas; fora a página inicial e o login, tudo exige usuário logado.
+- `database/`: migrations, factories e seeders.
+- `resources/views`: telas em Blade com Bootstrap.
+- `tests/`: testes de cada rota.

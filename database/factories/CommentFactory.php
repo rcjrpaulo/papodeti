@@ -1,14 +1,28 @@
 <?php
 
-/** @var \Illuminate\Database\Eloquent\Factory $factory */
+namespace Database\Factories;
 
+use App\Models\Article;
 use App\Models\Comment;
-use Faker\Generator as Faker;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-$factory->define(Comment::class, function (Faker $faker) {
-    return [
-        'content' => $faker->text,
-        'user_id' => \App\Models\User::all()->random()->id,
-        'article_id' => \App\Models\Article::all()->random()->id,
-    ];
-});
+/**
+ * @extends Factory<Comment>
+ */
+class CommentFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        return [
+            'content' => fake()->text(),
+            'user_id' => User::all()->random()->id,
+            'article_id' => Article::all()->random()->id,
+        ];
+    }
+}

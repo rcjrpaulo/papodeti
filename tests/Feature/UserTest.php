@@ -4,13 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class UserTest extends TestCase
 {
     use DatabaseMigrations;
 
-    /** @test */
+    #[Test]
     public function se_tentar_listar_usuarios_sem_login_redirecionar_para_login()
     {
         $response = $this->get('/users');
@@ -18,22 +19,22 @@ class UserTest extends TestCase
         $response->assertRedirect('/login');
     }
 
-    /** @test */
+    #[Test]
     public function deve_ser_possivel_listar_usuarios()
     {
-        $user = factory(User::class)->create();
+        $user = User::factory()->create();
         $this->actingAs($user);
 
         $this->get('/users')
-        ->assertOk();
+            ->assertOk();
     }
 
-    /** @test */
+    #[Test]
     public function deve_ser_possivel_visualizar_detalhes_do_usuario()
     {
-        $user = factory(User::class)->create([
+        $user = User::factory()->create([
             'name' => 'userteste',
-            'email' => 'teste@teste.com'
+            'email' => 'teste@teste.com',
         ]);
         $this->actingAs($user);
 
@@ -43,19 +44,19 @@ class UserTest extends TestCase
             ->assertSee('teste@teste.com');
     }
 
-    /** @test */
+    #[Test]
     public function deve_ser_possivel_atualizar_usuario()
     {
-        $user = factory(User::class)->create([
+        $user = User::factory()->create([
             'name' => 'nome antes',
-            'email' => 'email@antes.com'
+            'email' => 'email@antes.com',
         ]);
         $this->actingAs($user);
 
         $updateData = [
             'name' => 'nome depois',
             'email' => 'email@depois.com',
-            'is_admin' => true
+            'is_admin' => true,
         ];
 
         $this->put('/users/1', $updateData);
@@ -63,34 +64,34 @@ class UserTest extends TestCase
         $this->assertDatabaseCount('users', 1);
 
         $this->assertDatabaseHas('users', [
-            'email' => 'email@depois.com'
+            'email' => 'email@depois.com',
         ]);
 
         $this->assertDatabaseMissing('users', [
-            'email' => 'email@antes.com'
+            'email' => 'email@antes.com',
         ]);
     }
 
-    /** @test */
+    #[Test]
     public function nao_deve_ser_possivel_atualizar_usuario_sem_passar_name()
     {
-        $user = factory(User::class)->create([
+        $user = User::factory()->create([
             'name' => 'nome antes',
-            'email' => 'email@antes.com'
+            'email' => 'email@antes.com',
         ]);
         $this->actingAs($user);
 
         $updateData = [
             'name' => '',
             'email' => 'email@depois.com',
-            'is_admin' => true
+            'is_admin' => true,
         ];
 
         $this->put('/users/1', $updateData)
-        ->assertStatus(302);
+            ->assertStatus(302);
 
         $this->assertDatabaseMissing('users', [
-            'email' => 'email@depois.com'
+            'email' => 'email@depois.com',
         ]);
 
         $this->assertDatabaseCount('users', 1);

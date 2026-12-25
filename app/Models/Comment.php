@@ -2,15 +2,16 @@
 
 namespace App\Models;
 
+use Database\Factories\CommentFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[Fillable(['content', 'article_id', 'user_id'])]
 class Comment extends Model
 {
-    protected $fillable = [
-        'content',
-        'article_id',
-        'user_id',
-    ];
+    /** @use HasFactory<CommentFactory> */
+    use HasFactory;
 
     public function user()
     {

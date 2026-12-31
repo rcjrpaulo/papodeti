@@ -7,7 +7,9 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -32,18 +34,21 @@ class User extends Authenticatable
         ];
     }
 
-    public function comments()
+    /** @return HasMany<Comment, $this> */
+    public function comments(): HasMany
     {
         return $this->hasMany(Comment::class, 'user_id', 'id');
     }
 
-    public function scopeAdmin($query)
+    /** @param  Builder<User>  $query */
+    public function scopeAdmin(Builder $query): void
     {
-        return $query->where('is_admin', 1);
+        $query->where('is_admin', 1);
     }
 
-    public function scopeNotAdmin($query)
+    /** @param  Builder<User>  $query */
+    public function scopeNotAdmin(Builder $query): void
     {
-        return $query->where('is_admin', 0);
+        $query->where('is_admin', 0);
     }
 }

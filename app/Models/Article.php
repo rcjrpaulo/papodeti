@@ -8,6 +8,9 @@ use Database\Factories\ArticleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
@@ -17,22 +20,25 @@ class Article extends Model
     /** @use HasFactory<ArticleFactory> */
     use HasFactory, SoftDeletes;
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id', 'id');
     }
 
-    public function categories()
+    /** @return BelongsToMany<Category, $this> */
+    public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'article_category');
     }
 
-    public function comments()
+    /** @return HasMany<Comment, $this> */
+    public function comments(): HasMany
     {
         return $this->hasMany(Comment::class, 'article_id', 'id');
     }
 
-    public function getTituloMaiusculoAttribute()
+    public function getTituloMaiusculoAttribute(): string
     {
         return Str::upper($this->title);
     }

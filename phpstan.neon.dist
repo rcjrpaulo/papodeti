@@ -1,0 +1,12 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    # Nível mais alto, sem baseline: o que o analisador aponta é corrigido, não ignorado.
+    level: max
+    # tests/ fica de fora: lá o acesso direto a resultado que pode ser nulo é proposital, e quem acusa o erro é o próprio teste.
+    paths:
+        - app
+        - bootstrap/app.php
+        - database
+        - routes

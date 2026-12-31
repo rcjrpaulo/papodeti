@@ -8,6 +8,7 @@ use Database\Factories\CommentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['content', 'article_id', 'user_id'])]
 class Comment extends Model
@@ -15,23 +16,27 @@ class Comment extends Model
     /** @use HasFactory<CommentFactory> */
     use HasFactory;
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id', 'id');
     }
 
-    public function article()
+    /** @return BelongsTo<Article, $this> */
+    public function article(): BelongsTo
     {
         return $this->belongsTo(Article::class, 'article_id', 'id');
     }
 
-    public function userAdmin()
+    /** @return BelongsTo<User, $this> */
+    public function userAdmin(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id', 'id')
             ->where('is_admin', 1);
     }
 
-    public function userNotAdmin()
+    /** @return BelongsTo<User, $this> */
+    public function userNotAdmin(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id', 'id')
             ->where('is_admin', 0);

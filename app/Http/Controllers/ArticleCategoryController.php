@@ -4,20 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ArticleCategoryUpdateRequest;
 use App\Models\Article;
 use App\Models\Category;
-use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Contracts\View\Factory;
-use Illuminate\Http\Request;
-use Illuminate\Http\Response;
-use Illuminate\View\View;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 
 class ArticleCategoryController extends Controller
 {
     /**
-     * @return Application|Factory|View
+     * Categorias do artigo: mostra todas, com as ligadas marcadas.
      */
-    public function edit(Article $article)
+    public function edit(Article $article): View
     {
         $categories = Category::select('id', 'name')->get();
         $article->load('categories');
@@ -26,21 +24,12 @@ class ArticleCategoryController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
-     *
-     * @return Response
+     * Troca a lista inteira pelo que veio marcado; sem nada marcado, todas as ligações saem.
      */
-    public function update(Request $request, Article $article)
+    public function update(ArticleCategoryUpdateRequest $request, Article $article): RedirectResponse
     {
-        $request->validate([
-            'categories' => ['nullable', 'array'],
-            'categories.*' => ['integer', 'exists:categories,id'],
-        ]);
+        $article->categories()->sync($request->array('categories'));
 
-        $article->categories()->sync($request->categories ?? []);
-
-        session()->flash('success', 'Artigo atualizado com sucesso !');
-
-        return redirect()->route('article_categories.edit', $article->id);
+        return redirect()->route('article_categories.edit', $article->id)->with('success', 'Artigo atualizado com sucesso !');
     }
 }

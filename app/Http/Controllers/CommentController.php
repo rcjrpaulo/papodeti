@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CommentStoreRequest;
+use App\Http\Requests\CommentUpdateRequest;
 use App\Models\Article;
 use App\Models\Comment;
-use Illuminate\Http\Request;
-use Illuminate\Http\Response;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 
 class CommentController extends Controller
 {
     /**
      * Display a listing of the resource.
-     *
-     * @return Response
      */
-    public function index()
+    public function index(): View
     {
         $comments = Comment::select('id', 'content', 'user_id', 'article_id')
             ->with(['user:id,name', 'article:id,title'])
@@ -27,59 +27,41 @@ class CommentController extends Controller
 
     /**
      * Show the form for creating a new resource.
-     *
-     * @return Response
      */
-    public function create()
+    public function create(): View
     {
         $articles = Article::select('id', 'title')->get();
 
-        return View('comments.create', compact('articles'));
+        return view('comments.create', compact('articles'));
     }
 
     /**
      * Store a newly created resource in storage.
-     *
-     * @return Response
      */
-    public function store(Request $request)
+    public function store(CommentStoreRequest $request): RedirectResponse
     {
-        $request->validate([
-            'content' => ['required', 'string'],
-            'article_id' => ['required', 'integer', 'exists:articles,id'],
-        ]);
+        // O autor é sempre o usuário logado, mesmo que o formulário mande outro.
+        Comment::create([...$request->validated(), 'user_id' => auth()->id()]);
 
-        $createData = $request->only('content', 'user_id', 'article_id');
-        $createData['user_id'] = auth()->user()->id;
-
-        Comment::create($createData);
-
-        session()->flash('success', 'Comentário criado com sucesso !');
-
-        return redirect()->route('comments.index');
+        return redirect()->route('comments.index')->with('success', 'Comentário criado com sucesso !');
     }
 
     /**
      * Display the specified resource.
-     *
-     * @return Response
      */
-    public function show(Comment $comment)
+    public function show(Comment $comment): View
     {
-        $comment = $comment->load(['user:id,name', 'article:id,title']);
+        $comment->load(['user:id,name', 'article:id,title']);
 
         return view('comments.show', compact('comment'));
     }
 
     /**
      * Show the form for editing the specified resource.
-     *
-     * @return Response
      */
-    public function edit(Comment $comment)
+    public function edit(Comment $comment): View
     {
-        $comment = $comment->load(['user:id,name', 'article:id,title']);
-
+        $comment->load(['user:id,name', 'article:id,title']);
         $articles = Article::select('id', 'title')->get();
 
         return view('comments.edit', compact('comment', 'articles'));
@@ -87,35 +69,21 @@ class CommentController extends Controller
 
     /**
      * Update the specified resource in storage.
-     *
-     * @return Response
      */
-    public function update(Request $request, Comment $comment)
+    public function update(CommentUpdateRequest $request, Comment $comment): RedirectResponse
     {
-        $request->validate([
-            'content' => ['sometimes', 'required', 'string'],
-            'article_id' => ['sometimes', 'required', 'integer', 'exists:articles,id'],
-            'user_id' => ['sometimes', 'required', 'integer', 'exists:users,id'],
-        ]);
+        $comment->update($request->validated());
 
-        $comment->update($request->only('content', 'user_id', 'article_id'));
-
-        session()->flash('success', 'Comentário atualizado com sucesso !');
-
-        return redirect()->route('comments.index');
+        return redirect()->route('comments.index')->with('success', 'Comentário atualizado com sucesso !');
     }
 
     /**
      * Remove the specified resource from storage.
-     *
-     * @return Response
      */
-    public function destroy(Comment $comment)
+    public function destroy(Comment $comment): RedirectResponse
     {
         $comment->delete();
 
-        session()->flash('success', 'Comentário deletada com sucesso !');
-
-        return redirect()->route('comments.index');
+        return redirect()->route('comments.index')->with('success', 'Comentário deletada com sucesso !');
     }
 }

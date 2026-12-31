@@ -4,61 +4,47 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ArticleStoreRequest;
+use App\Http\Requests\ArticleUpdateRequest;
 use App\Models\Article;
-use Illuminate\Http\Request;
-use Illuminate\Http\Response;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 
 class ArticleController extends Controller
 {
     /**
      * Display a listing of the resource.
-     *
-     * @return Response
      */
-    public function index()
+    public function index(): View
     {
         $articles = Article::select('id', 'title', 'user_id')->with('user:id,name')->get();
 
-        return View('articles.index', compact('articles'));
+        return view('articles.index', compact('articles'));
     }
 
     /**
      * Show the form for creating a new resource.
-     *
-     * @return Response
      */
-    public function create()
+    public function create(): View
     {
-        return View('articles.create');
+        return view('articles.create');
     }
 
     /**
      * Store a newly created resource in storage.
-     *
-     * @return Response
      */
-    public function store(Request $request)
+    public function store(ArticleStoreRequest $request): RedirectResponse
     {
-        $request->validate([
-            'title' => ['required', 'string'],
-            'content' => ['required', 'string'],
-        ]);
+        // O autor é sempre o usuário logado, mesmo que o formulário mande outro.
+        Article::create([...$request->validated(), 'user_id' => auth()->id()]);
 
-        $createData = $request->only('title', 'content', 'user_id');
-        $createData['user_id'] = auth()->user()->id;
-        Article::create($createData);
-
-        session()->flash('success', 'Artigo criado com sucesso !');
-
-        return redirect()->route('articles.index');
+        return redirect()->route('articles.index')->with('success', 'Artigo criado com sucesso !');
     }
 
     /**
      * Display the specified resource.
-     *
-     * @return Response
      */
-    public function show(Article $article)
+    public function show(Article $article): View
     {
         $article->load('user');
 
@@ -67,10 +53,8 @@ class ArticleController extends Controller
 
     /**
      * Show the form for editing the specified resource.
-     *
-     * @return Response
      */
-    public function edit(Article $article)
+    public function edit(Article $article): View
     {
         $article->load('user');
 
@@ -79,35 +63,21 @@ class ArticleController extends Controller
 
     /**
      * Update the specified resource in storage.
-     *
-     * @return Response
      */
-    public function update(Request $request, Article $article)
+    public function update(ArticleUpdateRequest $request, Article $article): RedirectResponse
     {
-        $request->validate([
-            'title' => ['sometimes', 'required', 'string'],
-            'content' => ['sometimes', 'required', 'string'],
-            'user_id' => ['sometimes', 'required', 'integer', 'exists:users,id'],
-        ]);
+        $article->update($request->validated());
 
-        $article->update($request->only('title', 'content', 'user_id'));
-
-        session()->flash('success', 'Artigo atualizado com sucesso !');
-
-        return redirect()->route('articles.index');
+        return redirect()->route('articles.index')->with('success', 'Artigo atualizado com sucesso !');
     }
 
     /**
      * Remove the specified resource from storage.
-     *
-     * @return Response
      */
-    public function destroy(Article $article)
+    public function destroy(Article $article): RedirectResponse
     {
         $article->delete();
 
-        session()->flash('success', 'Artigo deletado com sucesso !');
-
-        return redirect()->route('articles.index');
+        return redirect()->route('articles.index')->with('success', 'Artigo deletado com sucesso !');
     }
 }

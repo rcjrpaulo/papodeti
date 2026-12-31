@@ -7,6 +7,16 @@ accessors e testes (TDD).
 
 Em dezembro de 2026 o projeto foi atualizado do Laravel 7 para as versões atuais de tudo.
 
+## Telas
+
+Prints do projeto rodando localmente, com dados fictícios.
+
+<img src="docs/prints/artigos.png" alt="Lista de artigos com as ações de cada um" width="800">
+
+| Novo artigo | Categorias | Comentários |
+| --- | --- | --- |
+| <img src="docs/prints/novo-artigo.png" alt="Formulário de criação de artigo" height="300"> | <img src="docs/prints/categorias.png" alt="Lista de categorias" height="300"> | <img src="docs/prints/comentarios.png" alt="Lista de comentários" height="300"> |
+
 ## Stack
 
 | O quê | Versão |

@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(composer lint)",
+      "Bash(composer format)",
+      "Bash(composer analyse)",
+      "Bash(composer test)",
+      "Bash(composer test:coverage)",
+      "Bash(.husky/com-php.sh composer lint)",
+      "Bash(.husky/com-php.sh composer format)",
+      "Bash(.husky/com-php.sh composer analyse)",
+      "Bash(.husky/com-php.sh composer test)",
+      "Bash(.husky/com-php.sh composer test:coverage)"
+    ]
+  }
+}

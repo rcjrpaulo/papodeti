@@ -6,95 +6,75 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UserUpdateRequest;
 use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Http\Response;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 
 class UserController extends Controller
 {
     /**
      * Display a listing of the resource.
-     *
-     * @return Response
      */
-    public function index()
+    public function index(): View
     {
         $users = User::select('id', 'name', 'email')->get();
 
-        return View('users.index', compact('users'));
+        return view('users.index', compact('users'));
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return Response
+     * O painel não cria usuário: volta para a tela anterior.
      */
-    public function create()
+    public function create(): RedirectResponse
     {
         return back();
     }
 
     /**
-     * Store a newly created resource in storage.
-     *
-     * @return Response
+     * O painel não cria usuário: volta para a tela anterior.
      */
-    public function store(Request $request)
+    public function store(): RedirectResponse
     {
         return back();
     }
 
     /**
      * Display the specified resource.
-     *
-     * @return Response
      */
-    public function show(User $user)
+    public function show(User $user): View
     {
-        return View('users.show', compact('user'));
+        return view('users.show', compact('user'));
     }
 
     /**
      * Show the form for editing the specified resource.
-     *
-     * @return Response
      */
-    public function edit(User $user)
+    public function edit(User $user): View
     {
-        return View('users.edit', compact('user'));
+        return view('users.edit', compact('user'));
     }
 
     /**
      * Update the specified resource in storage.
-     *
-     * @param  Request  $request
-     * @return Response
      */
-    public function update(UserUpdateRequest $request, User $user)
+    public function update(UserUpdateRequest $request, User $user): RedirectResponse
     {
         $user->update($request->validated());
 
-        session()->flash('success', 'Usuário editado com sucesso !');
-
-        return redirect()->route('users.index');
+        return redirect()->route('users.index')->with('success', 'Usuário editado com sucesso !');
     }
 
     /**
      * Remove the specified resource from storage.
-     *
-     * @return Response
      */
-    public function destroy(User $user)
+    public function destroy(User $user): RedirectResponse
     {
-        if ($user->id == auth()->user()->id) {
-            session()->flash('error', 'Não deve ser possível o usuário se excluir');
-
-            return redirect()->route('users.index');
+        if (Gate::denies('delete', $user)) {
+            return redirect()->route('users.index')->with('error', 'Não deve ser possível o usuário se excluir');
         }
 
         $user->delete();
 
-        session()->flash('success', 'Usuário deletado com sucesso !');
-
-        return redirect()->route('users.index');
+        return redirect()->route('users.index')->with('success', 'Usuário deletado com sucesso !');
     }
 }

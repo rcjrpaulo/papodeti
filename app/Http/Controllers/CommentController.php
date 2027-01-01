@@ -84,6 +84,6 @@ class CommentController extends Controller
     {
         $comment->delete();
 
-        return redirect()->route('comments.index')->with('success', 'Comentário deletada com sucesso !');
+        return redirect()->route('comments.index')->with('success', 'Comentário deletado com sucesso !');
     }
 }

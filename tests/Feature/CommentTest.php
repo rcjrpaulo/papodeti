@@ -120,7 +120,7 @@ class CommentTest extends TestCase
 
         $this->delete("/comments/{$comment->id}")
             ->assertRedirect(route('comments.index'))
-            ->assertSessionHas('success', 'Comentário deletada com sucesso !');
+            ->assertSessionHas('success', 'Comentário deletado com sucesso !');
 
         $this->assertDatabaseMissing('comments', ['id' => $comment->id]);
     }

@@ -24,7 +24,7 @@ class CategoryArticleController extends Controller
     }
 
     /**
-     * Troca a lista inteira pelo que veio marcado; sem nada marcado, todas as ligações saem.
+     * Replaces the whole list with what came checked; with nothing checked, every link is removed.
      */
     public function update(CategoryArticleUpdateRequest $request, Category $category): RedirectResponse
     {

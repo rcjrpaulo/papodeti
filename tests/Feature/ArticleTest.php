@@ -21,25 +21,25 @@ class ArticleTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::factory()->create(['name' => 'Autor Teste']);
+        $this->user = User::factory()->create(['name' => 'Test Author']);
         $this->actingAs($this->user);
     }
 
     #[Test]
-    public function deve_ser_possivel_listar_artigos_com_total_e_autor()
+    public function it_is_possible_to_list_articles_with_total_and_author()
     {
         Article::factory()->count(3)->create();
-        Article::factory()->create(['title' => 'Artigo de teste']);
+        Article::factory()->create(['title' => 'Test article']);
 
         $this->get('/articles')
             ->assertOk()
             ->assertSee('Total: 4')
-            ->assertSee('Artigo de teste')
-            ->assertSee('Autor Teste');
+            ->assertSee('Test article')
+            ->assertSee('Test Author');
     }
 
     #[Test]
-    public function deve_ser_possivel_abrir_o_formulario_de_criacao()
+    public function it_is_possible_to_open_the_create_form()
     {
         $this->get('/articles/create')
             ->assertOk()
@@ -47,70 +47,70 @@ class ArticleTest extends TestCase
     }
 
     #[Test]
-    public function deve_ser_possivel_criar_artigo_e_o_autor_e_o_usuario_logado()
+    public function it_is_possible_to_create_an_article_and_the_author_is_the_logged_in_user()
     {
-        $outro = User::factory()->create();
+        $other = User::factory()->create();
 
         $this->post('/articles', [
-            'title' => 'Meu artigo',
-            'content' => 'Conteudo do artigo',
-            'user_id' => $outro->id,
+            'title' => 'My article',
+            'content' => 'Article content',
+            'user_id' => $other->id,
         ])
             ->assertRedirect(route('articles.index'))
             ->assertSessionHas('success', 'Artigo criado com sucesso !');
 
         $this->assertDatabaseHas('articles', [
-            'title' => 'Meu artigo',
-            'content' => 'Conteudo do artigo',
+            'title' => 'My article',
+            'content' => 'Article content',
             'user_id' => $this->user->id,
         ]);
     }
 
     #[Test]
-    public function deve_ser_possivel_visualizar_artigo()
+    public function it_is_possible_to_view_an_article()
     {
         $article = Article::factory()->create([
-            'title' => 'Titulo visivel',
-            'content' => 'Conteudo visivel',
+            'title' => 'Visible title',
+            'content' => 'Visible content',
         ]);
 
         $this->get("/articles/{$article->id}")
             ->assertOk()
             ->assertSee('Detalhes do Artigo')
-            ->assertSee('Titulo visivel')
-            ->assertSee('Conteudo visivel');
+            ->assertSee('Visible title')
+            ->assertSee('Visible content');
     }
 
     #[Test]
-    public function deve_ser_possivel_abrir_a_edicao_do_artigo()
+    public function it_is_possible_to_open_the_article_edit_page()
     {
-        $article = Article::factory()->create(['title' => 'Titulo para editar']);
+        $article = Article::factory()->create(['title' => 'Title to edit']);
 
         $this->get("/articles/{$article->id}/edit")
             ->assertOk()
             ->assertSee('Editar Artigo')
-            ->assertSee('Titulo para editar');
+            ->assertSee('Title to edit');
     }
 
     #[Test]
-    public function deve_ser_possivel_atualizar_artigo()
+    public function it_is_possible_to_update_an_article()
     {
-        $article = Article::factory()->create(['title' => 'Antes', 'content' => 'Antes']);
+        $article = Article::factory()->create(['title' => 'Before', 'content' => 'Before']);
 
-        $this->put("/articles/{$article->id}", ['title' => 'Depois', 'content' => 'Novo conteudo'])
+        $this->put("/articles/{$article->id}", ['title' => 'After', 'content' => 'New content'])
             ->assertRedirect(route('articles.index'))
             ->assertSessionHas('success', 'Artigo atualizado com sucesso !');
 
         $this->assertDatabaseHas('articles', [
             'id' => $article->id,
-            'title' => 'Depois',
-            'content' => 'Novo conteudo',
+            'title' => 'After',
+            'content' => 'New content',
             'user_id' => $this->user->id,
         ]);
     }
 
     #[Test]
-    public function apagar_artigo_faz_exclusao_logica()
+    public function deleting_an_article_soft_deletes_it()
     {
         $article = Article::factory()->create();
 
@@ -124,15 +124,15 @@ class ArticleTest extends TestCase
     }
 
     #[Test]
-    public function deve_ser_possivel_ver_e_trocar_as_categorias_do_artigo()
+    public function it_is_possible_to_see_and_replace_the_article_categories()
     {
-        $article = Article::factory()->create(['title' => 'Artigo com categorias']);
+        $article = Article::factory()->create(['title' => 'Article with categories']);
         [$php, $laravel, $vue] = Category::factory()->count(3)->create();
         $article->categories()->sync([$php->id]);
 
         $this->get("/article_categories/{$article->id}/edit")
             ->assertOk()
-            ->assertSee('Editar Categorias do Artigo Artigo com categorias')
+            ->assertSee('Editar Categorias do Artigo Article with categories')
             ->assertSee($php->name)
             ->assertSee($laravel->name)
             ->assertSee($vue->name);
@@ -146,7 +146,7 @@ class ArticleTest extends TestCase
             $article->categories()->pluck('categories.id')->all()
         );
 
-        // Sem nenhuma categoria marcada, todas são removidas.
+        // With no category checked, all of them are removed.
         $this->put("/article_categories/{$article->id}", [])
             ->assertRedirect(route('article_categories.edit', $article->id));
 
@@ -154,30 +154,30 @@ class ArticleTest extends TestCase
     }
 
     #[Test]
-    public function detalhes_e_edicao_mostram_o_nome_do_autor_e_nao_o_titulo()
+    public function details_and_edit_show_the_author_name_and_not_the_title()
     {
-        $article = Article::factory()->create(['title' => 'Titulo unico do artigo']);
+        $article = Article::factory()->create(['title' => 'Unique article title']);
 
         $this->get("/articles/{$article->id}")
             ->assertOk()
-            ->assertSee('id="author" name="author" value="Autor Teste"', false);
+            ->assertSee('id="author" name="author" value="Test Author"', false);
 
         $this->get("/articles/{$article->id}/edit")
             ->assertOk()
-            ->assertSee('id="author" name="author" value="Autor Teste"', false);
+            ->assertSee('id="author" name="author" value="Test Author"', false);
     }
 
     #[Test]
-    public function artigo_de_autor_apagado_continua_na_lista_sem_nome_de_autor()
+    public function an_article_by_a_deleted_author_stays_in_the_list_without_an_author_name()
     {
-        $autor = User::factory()->create(['name' => 'Autor Apagado']);
-        $article = Article::factory()->create(['title' => 'Artigo orfao', 'user_id' => $autor->id]);
-        $autor->delete();
+        $author = User::factory()->create(['name' => 'Deleted Author']);
+        $article = Article::factory()->create(['title' => 'Orphan article', 'user_id' => $author->id]);
+        $author->delete();
 
         $this->get('/articles')
             ->assertOk()
-            ->assertSee('Artigo orfao')
-            ->assertDontSee('Autor Apagado');
+            ->assertSee('Orphan article')
+            ->assertDontSee('Deleted Author');
 
         $this->get("/articles/{$article->id}")
             ->assertOk()
@@ -185,7 +185,7 @@ class ArticleTest extends TestCase
     }
 
     #[Test]
-    public function nao_deve_ser_possivel_criar_artigo_sem_titulo_ou_sem_conteudo()
+    public function it_is_not_possible_to_create_an_article_without_title_or_content()
     {
         $this->from('/articles/create')
             ->post('/articles', ['title' => '', 'content' => '   '])
@@ -201,7 +201,7 @@ class ArticleTest extends TestCase
     }
 
     #[Test]
-    public function titulo_e_conteudo_precisam_ser_texto()
+    public function title_and_content_must_be_text()
     {
         $this->from('/articles/create')
             ->post('/articles', ['title' => ['a'], 'content' => ['b']])
@@ -212,7 +212,7 @@ class ArticleTest extends TestCase
     }
 
     #[Test]
-    public function erros_de_validacao_aparecem_no_formulario()
+    public function validation_errors_show_up_on_the_form()
     {
         $this->followingRedirects()
             ->from('/articles/create')
@@ -224,9 +224,9 @@ class ArticleTest extends TestCase
     }
 
     #[Test]
-    public function nao_deve_ser_possivel_atualizar_artigo_com_campo_vazio()
+    public function it_is_not_possible_to_update_an_article_with_an_empty_field()
     {
-        $article = Article::factory()->create(['title' => 'Antes', 'content' => 'Conteudo antes']);
+        $article = Article::factory()->create(['title' => 'Before', 'content' => 'Content before']);
 
         $this->from("/articles/{$article->id}/edit")
             ->put("/articles/{$article->id}", ['title' => '', 'content' => ''])
@@ -235,33 +235,33 @@ class ArticleTest extends TestCase
 
         $this->assertDatabaseHas('articles', [
             'id' => $article->id,
-            'title' => 'Antes',
-            'content' => 'Conteudo antes',
+            'title' => 'Before',
+            'content' => 'Content before',
         ]);
     }
 
     #[Test]
-    public function atualizar_so_um_campo_mantem_os_outros()
+    public function updating_a_single_field_keeps_the_others()
     {
-        $article = Article::factory()->create(['title' => 'Antes', 'content' => 'Conteudo antes']);
+        $article = Article::factory()->create(['title' => 'Before', 'content' => 'Content before']);
 
-        $this->put("/articles/{$article->id}", ['title' => 'So o titulo'])
+        $this->put("/articles/{$article->id}", ['title' => 'Only the title'])
             ->assertRedirect(route('articles.index'))
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('articles', [
             'id' => $article->id,
-            'title' => 'So o titulo',
-            'content' => 'Conteudo antes',
+            'title' => 'Only the title',
+            'content' => 'Content before',
             'user_id' => $this->user->id,
         ]);
     }
 
     #[Test]
-    public function atualizar_artigo_aceita_trocar_o_autor_desde_que_o_usuario_exista()
+    public function updating_an_article_accepts_another_author_as_long_as_the_user_exists()
     {
         $article = Article::factory()->create();
-        $outro = User::factory()->create();
+        $other = User::factory()->create();
 
         $this->from("/articles/{$article->id}/edit")
             ->put("/articles/{$article->id}", ['user_id' => 99999])
@@ -270,19 +270,19 @@ class ArticleTest extends TestCase
 
         $this->assertSame($this->user->id, $article->fresh()->user_id);
 
-        $this->put("/articles/{$article->id}", ['user_id' => $outro->id])
+        $this->put("/articles/{$article->id}", ['user_id' => $other->id])
             ->assertRedirect(route('articles.index'));
 
-        $this->assertSame($outro->id, $article->fresh()->user_id);
+        $this->assertSame($other->id, $article->fresh()->user_id);
     }
 
     #[Test]
-    public function artigo_inexistente_ou_apagado_retorna_404()
+    public function a_missing_or_deleted_article_returns_404()
     {
-        $apagado = Article::factory()->create();
-        $apagado->delete();
+        $deleted = Article::factory()->create();
+        $deleted->delete();
 
-        foreach ([99999, $apagado->id] as $id) {
+        foreach ([99999, $deleted->id] as $id) {
             $this->get("/articles/{$id}")->assertNotFound();
             $this->get("/articles/{$id}/edit")->assertNotFound();
             $this->put("/articles/{$id}", ['title' => 'x'])->assertNotFound();
@@ -293,7 +293,7 @@ class ArticleTest extends TestCase
     }
 
     #[Test]
-    public function categorias_do_artigo_precisam_existir_e_vir_em_lista()
+    public function categories_of_the_article_must_exist_and_come_as_a_list()
     {
         $article = Article::factory()->create();
         $category = Category::factory()->create();
@@ -305,7 +305,7 @@ class ArticleTest extends TestCase
             ->assertSessionHasErrors('categories.0');
 
         $this->from("/article_categories/{$article->id}/edit")
-            ->put("/article_categories/{$article->id}", ['categories' => 'nao-e-lista'])
+            ->put("/article_categories/{$article->id}", ['categories' => 'not-a-list'])
             ->assertRedirect("/article_categories/{$article->id}/edit")
             ->assertSessionHasErrors('categories');
 
@@ -313,18 +313,18 @@ class ArticleTest extends TestCase
     }
 
     #[Test]
-    public function categoria_apagada_nao_aparece_nas_categorias_do_artigo()
+    public function a_deleted_category_does_not_appear_in_the_article_categories()
     {
         $article = Article::factory()->create();
-        [$fica, $sai] = Category::factory()->count(2)->create();
-        $article->categories()->sync([$fica->id, $sai->id]);
-        $sai->delete();
+        [$kept, $removed] = Category::factory()->count(2)->create();
+        $article->categories()->sync([$kept->id, $removed->id]);
+        $removed->delete();
 
         $this->get("/article_categories/{$article->id}/edit")
             ->assertOk()
-            ->assertSee($fica->name)
-            ->assertDontSee('value="'.$sai->id.'"', false);
+            ->assertSee($kept->name)
+            ->assertDontSee('value="'.$removed->id.'"', false);
 
-        $this->assertSame([$fica->id], $article->categories()->pluck('categories.id')->all());
+        $this->assertSame([$kept->id], $article->categories()->pluck('categories.id')->all());
     }
 }

@@ -22,7 +22,7 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
-        <!-- Chave usada só nos testes, para a suíte rodar mesmo sem .env -->
+        <!-- Key used only by the tests, so the suite runs even without .env -->
         <env name="APP_KEY" value="base64:Nv66etJ6cj+q/K+S4bdEwjc97yxRgplGiM85mjMMxu0="/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

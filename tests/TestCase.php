@@ -12,7 +12,7 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        // Os testes não dependem do build do front-end (public/build).
+        // The tests do not depend on the front-end build (public/build).
         $this->withoutVite();
     }
 }

@@ -23,7 +23,7 @@ class CategoryTest extends TestCase
     }
 
     #[Test]
-    public function deve_ser_possivel_listar_categorias_com_total()
+    public function it_is_possible_to_list_categories_with_total()
     {
         Category::factory()->count(2)->create();
         Category::factory()->create(['name' => 'Backend']);
@@ -35,7 +35,7 @@ class CategoryTest extends TestCase
     }
 
     #[Test]
-    public function deve_ser_possivel_abrir_o_formulario_de_criacao()
+    public function it_is_possible_to_open_the_create_form()
     {
         $this->get('/categories/create')
             ->assertOk()
@@ -43,7 +43,7 @@ class CategoryTest extends TestCase
     }
 
     #[Test]
-    public function deve_ser_possivel_criar_categoria()
+    public function it_is_possible_to_create_a_category()
     {
         $this->post('/categories', ['name' => 'Frontend'])
             ->assertRedirect(route('categories.index'))
@@ -53,7 +53,7 @@ class CategoryTest extends TestCase
     }
 
     #[Test]
-    public function deve_ser_possivel_visualizar_categoria()
+    public function it_is_possible_to_view_a_category()
     {
         $category = Category::factory()->create(['name' => 'DevOps']);
 
@@ -64,7 +64,7 @@ class CategoryTest extends TestCase
     }
 
     #[Test]
-    public function deve_ser_possivel_abrir_a_edicao_da_categoria()
+    public function it_is_possible_to_open_the_category_edit_page()
     {
         $category = Category::factory()->create(['name' => 'Mobile']);
 
@@ -75,19 +75,19 @@ class CategoryTest extends TestCase
     }
 
     #[Test]
-    public function deve_ser_possivel_atualizar_categoria()
+    public function it_is_possible_to_update_a_category()
     {
-        $category = Category::factory()->create(['name' => 'Antes']);
+        $category = Category::factory()->create(['name' => 'Before']);
 
-        $this->put("/categories/{$category->id}", ['name' => 'Depois'])
+        $this->put("/categories/{$category->id}", ['name' => 'After'])
             ->assertRedirect(route('categories.index'))
             ->assertSessionHas('success', 'Categoria atualizada com sucesso !');
 
-        $this->assertDatabaseHas('categories', ['id' => $category->id, 'name' => 'Depois']);
+        $this->assertDatabaseHas('categories', ['id' => $category->id, 'name' => 'After']);
     }
 
     #[Test]
-    public function apagar_categoria_faz_exclusao_logica()
+    public function deleting_a_category_soft_deletes_it()
     {
         $category = Category::factory()->create();
 
@@ -99,25 +99,25 @@ class CategoryTest extends TestCase
     }
 
     #[Test]
-    public function deve_ser_possivel_ver_e_trocar_os_artigos_da_categoria()
+    public function it_is_possible_to_see_and_replace_the_category_articles()
     {
         $category = Category::factory()->create(['name' => 'Laravel']);
-        [$primeiro, $segundo] = Article::factory()->count(2)->create();
-        $category->articles()->sync([$primeiro->id]);
+        [$first, $second] = Article::factory()->count(2)->create();
+        $category->articles()->sync([$first->id]);
 
         $this->get("/category_articles/{$category->id}/edit")
             ->assertOk()
             ->assertSee('Editar Artigos da Categoria Laravel')
-            ->assertSee($primeiro->title)
-            ->assertSee($segundo->title);
+            ->assertSee($first->title)
+            ->assertSee($second->title);
 
-        $this->put("/category_articles/{$category->id}", ['articles' => [$segundo->id]])
+        $this->put("/category_articles/{$category->id}", ['articles' => [$second->id]])
             ->assertRedirect(route('category_articles.edit', $category->id))
             ->assertSessionHas('success', 'Categoria atualizada com sucesso !');
 
-        $this->assertSame([$segundo->id], $category->articles()->pluck('articles.id')->all());
+        $this->assertSame([$second->id], $category->articles()->pluck('articles.id')->all());
 
-        // Sem nenhum artigo marcado, todos são removidos.
+        // With no article checked, all of them are removed.
         $this->put("/category_articles/{$category->id}", [])
             ->assertRedirect(route('category_articles.edit', $category->id));
 
@@ -125,7 +125,7 @@ class CategoryTest extends TestCase
     }
 
     #[Test]
-    public function nao_deve_ser_possivel_criar_categoria_sem_nome()
+    public function it_is_not_possible_to_create_a_category_without_a_name()
     {
         $this->from('/categories/create')
             ->post('/categories', ['name' => ''])
@@ -141,7 +141,7 @@ class CategoryTest extends TestCase
     }
 
     #[Test]
-    public function erros_de_validacao_aparecem_no_formulario()
+    public function validation_errors_show_up_on_the_form()
     {
         $this->followingRedirects()
             ->from('/categories/create')
@@ -152,25 +152,25 @@ class CategoryTest extends TestCase
     }
 
     #[Test]
-    public function nao_deve_ser_possivel_atualizar_categoria_com_nome_vazio()
+    public function it_is_not_possible_to_update_a_category_with_an_empty_name()
     {
-        $category = Category::factory()->create(['name' => 'Antes']);
+        $category = Category::factory()->create(['name' => 'Before']);
 
         $this->from("/categories/{$category->id}/edit")
             ->put("/categories/{$category->id}", ['name' => ''])
             ->assertRedirect("/categories/{$category->id}/edit")
             ->assertSessionHasErrors('name');
 
-        $this->assertDatabaseHas('categories', ['id' => $category->id, 'name' => 'Antes']);
+        $this->assertDatabaseHas('categories', ['id' => $category->id, 'name' => 'Before']);
     }
 
     #[Test]
-    public function categoria_inexistente_ou_apagada_retorna_404()
+    public function a_missing_or_deleted_category_returns_404()
     {
-        $apagada = Category::factory()->create();
-        $apagada->delete();
+        $deleted = Category::factory()->create();
+        $deleted->delete();
 
-        foreach ([99999, $apagada->id] as $id) {
+        foreach ([99999, $deleted->id] as $id) {
             $this->get("/categories/{$id}")->assertNotFound();
             $this->get("/categories/{$id}/edit")->assertNotFound();
             $this->put("/categories/{$id}", ['name' => 'x'])->assertNotFound();
@@ -181,21 +181,21 @@ class CategoryTest extends TestCase
     }
 
     #[Test]
-    public function categoria_apagada_some_da_lista()
+    public function a_deleted_category_disappears_from_the_list()
     {
-        $category = Category::factory()->create(['name' => 'Categoria que sai']);
-        Category::factory()->create(['name' => 'Categoria que fica']);
+        $category = Category::factory()->create(['name' => 'Category that leaves']);
+        Category::factory()->create(['name' => 'Category that stays']);
         $category->delete();
 
         $this->get('/categories')
             ->assertOk()
             ->assertSee('Total: 1')
-            ->assertSee('Categoria que fica')
-            ->assertDontSee('Categoria que sai');
+            ->assertSee('Category that stays')
+            ->assertDontSee('Category that leaves');
     }
 
     #[Test]
-    public function artigos_da_categoria_precisam_existir_e_vir_em_lista()
+    public function articles_of_the_category_must_exist_and_come_as_a_list()
     {
         $category = Category::factory()->create();
         $article = Article::factory()->create();
@@ -207,7 +207,7 @@ class CategoryTest extends TestCase
             ->assertSessionHasErrors('articles.0');
 
         $this->from("/category_articles/{$category->id}/edit")
-            ->put("/category_articles/{$category->id}", ['articles' => 'nao-e-lista'])
+            ->put("/category_articles/{$category->id}", ['articles' => 'not-a-list'])
             ->assertRedirect("/category_articles/{$category->id}/edit")
             ->assertSessionHasErrors('articles');
 

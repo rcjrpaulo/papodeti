@@ -38,7 +38,7 @@ class Article extends Model
         return $this->hasMany(Comment::class, 'article_id', 'id');
     }
 
-    public function getTituloMaiusculoAttribute(): string
+    public function getUppercaseTitleAttribute(): string
     {
         return Str::upper($this->title);
     }

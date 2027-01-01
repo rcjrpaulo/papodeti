@@ -23,7 +23,7 @@ class UserController extends Controller
     }
 
     /**
-     * O painel não cria usuário: volta para a tela anterior.
+     * The panel does not create users: it goes back to the previous screen.
      */
     public function create(): RedirectResponse
     {
@@ -31,7 +31,7 @@ class UserController extends Controller
     }
 
     /**
-     * O painel não cria usuário: volta para a tela anterior.
+     * The panel does not create users: it goes back to the previous screen.
      */
     public function store(): RedirectResponse
     {

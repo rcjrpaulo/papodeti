@@ -35,7 +35,7 @@ class ArticleController extends Controller
      */
     public function store(ArticleStoreRequest $request): RedirectResponse
     {
-        // O autor é sempre o usuário logado, mesmo que o formulário mande outro.
+        // The author is always the logged-in user, even if the form sends another one.
         Article::create([...$request->validated(), 'user_id' => auth()->id()]);
 
         return redirect()->route('articles.index')->with('success', 'Artigo criado com sucesso !');

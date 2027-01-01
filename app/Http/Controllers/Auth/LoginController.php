@@ -42,9 +42,9 @@ class LoginController extends Controller
     }
 
     /**
-     * Depois do login o usuário vai sempre para a home.
+     * After the login the user always goes to the home page.
      *
-     * O restante do fluxo (nova sessão, limite de tentativas) fica com o trait.
+     * The rest of the flow (new session, attempt limit) is up to the trait.
      *
      * @param  mixed  $user
      * @return RedirectResponse

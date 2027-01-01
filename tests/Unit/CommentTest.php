@@ -16,7 +16,7 @@ class CommentTest extends TestCase
     use RefreshDatabase;
 
     #[Test]
-    public function comentario_pertence_a_um_usuario_e_a_um_artigo()
+    public function a_comment_belongs_to_a_user_and_to_an_article()
     {
         $user = User::factory()->create();
         $article = Article::factory()->create();
@@ -27,7 +27,7 @@ class CommentTest extends TestCase
     }
 
     #[Test]
-    public function user_admin_so_devolve_o_autor_quando_ele_e_admin()
+    public function user_admin_returns_the_author_only_when_they_are_admin()
     {
         $admin = User::factory()->create(['is_admin' => true]);
         Article::factory()->create();
@@ -38,18 +38,18 @@ class CommentTest extends TestCase
     }
 
     #[Test]
-    public function user_not_admin_so_devolve_o_autor_quando_ele_nao_e_admin()
+    public function user_not_admin_returns_the_author_only_when_they_are_not_admin()
     {
-        $comum = User::factory()->create(['is_admin' => false]);
+        $regular = User::factory()->create(['is_admin' => false]);
         Article::factory()->create();
-        $comment = Comment::factory()->create(['user_id' => $comum->id]);
+        $comment = Comment::factory()->create(['user_id' => $regular->id]);
 
-        $this->assertTrue($comment->userNotAdmin->is($comum));
+        $this->assertTrue($comment->userNotAdmin->is($regular));
         $this->assertNull($comment->userAdmin);
     }
 
     #[Test]
-    public function apagar_comentario_remove_o_registro_de_verdade()
+    public function deleting_a_comment_really_removes_the_record()
     {
         User::factory()->create();
         Article::factory()->create();

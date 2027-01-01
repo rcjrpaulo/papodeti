@@ -18,7 +18,7 @@ class DatabaseSeederTest extends TestCase
     use RefreshDatabase;
 
     #[Test]
-    public function seed_cria_os_dados_de_exemplo()
+    public function the_seed_creates_the_sample_data()
     {
         $this->seed();
 
@@ -31,7 +31,7 @@ class DatabaseSeederTest extends TestCase
         $this->assertTrue((bool) $admin->is_admin);
         $this->assertTrue(Hash::check('admin', $admin->password));
 
-        // Todo artigo sai do seed com pelo menos uma categoria (duas sorteadas, que podem coincidir).
+        // Every article leaves the seed with at least one category (two drawn at random, which may coincide).
         $this->assertSame(0, Article::doesntHave('categories')->count());
     }
 }

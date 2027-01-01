@@ -26,7 +26,7 @@ class ArticleTest extends TestCase
     }
 
     #[Test]
-    public function artigo_pertence_a_um_usuario()
+    public function an_article_belongs_to_a_user()
     {
         $article = Article::factory()->create();
 
@@ -34,7 +34,7 @@ class ArticleTest extends TestCase
     }
 
     #[Test]
-    public function artigo_tem_muitas_categorias_pela_tabela_article_category()
+    public function an_article_has_many_categories_through_the_article_category_table()
     {
         $article = Article::factory()->create();
         $categories = Category::factory()->count(2)->create();
@@ -51,27 +51,27 @@ class ArticleTest extends TestCase
     }
 
     #[Test]
-    public function artigo_tem_muitos_comentarios()
+    public function an_article_has_many_comments()
     {
         $article = Article::factory()->create();
-        $outro = Article::factory()->create();
-        $meus = Comment::factory()->count(2)->create(['article_id' => $article->id]);
-        Comment::factory()->create(['article_id' => $outro->id]);
+        $other = Article::factory()->create();
+        $mine = Comment::factory()->count(2)->create(['article_id' => $article->id]);
+        Comment::factory()->create(['article_id' => $other->id]);
 
-        $this->assertEqualsCanonicalizing($meus->pluck('id')->all(), $article->comments->pluck('id')->all());
+        $this->assertEqualsCanonicalizing($mine->pluck('id')->all(), $article->comments->pluck('id')->all());
     }
 
     #[Test]
-    public function titulo_maiusculo_devolve_o_titulo_em_caixa_alta()
+    public function uppercase_title_returns_the_title_in_upper_case()
     {
         $article = Article::factory()->create(['title' => 'Olá, programação']);
 
-        $this->assertSame('OLÁ, PROGRAMAÇÃO', $article->titulo_maiusculo);
+        $this->assertSame('OLÁ, PROGRAMAÇÃO', $article->uppercase_title);
         $this->assertSame('Olá, programação', $article->title);
     }
 
     #[Test]
-    public function apagar_artigo_e_exclusao_logica_e_mantem_os_comentarios()
+    public function deleting_an_article_is_a_soft_delete_and_keeps_the_comments()
     {
         $article = Article::factory()->create();
         $comment = Comment::factory()->create(['article_id' => $article->id]);
@@ -85,11 +85,11 @@ class ArticleTest extends TestCase
     }
 
     #[Test]
-    public function so_titulo_conteudo_e_autor_podem_ser_preenchidos_em_massa()
+    public function only_title_content_and_author_can_be_mass_assigned()
     {
         $article = Article::create([
-            'title' => 'Titulo',
-            'content' => 'Conteudo',
+            'title' => 'Title',
+            'content' => 'Content',
             'user_id' => $this->user->id,
             'deleted_at' => now(),
         ]);

@@ -16,21 +16,21 @@ class CategoryTest extends TestCase
     use RefreshDatabase;
 
     #[Test]
-    public function categoria_tem_muitos_artigos_e_artigo_apagado_nao_entra()
+    public function a_category_has_many_articles_and_a_deleted_article_is_left_out()
     {
         User::factory()->create();
         $category = Category::factory()->create();
-        [$fica, $sai] = Article::factory()->count(2)->create();
+        [$kept, $removed] = Article::factory()->count(2)->create();
         Article::factory()->create();
 
-        $category->articles()->sync([$fica->id, $sai->id]);
-        $sai->delete();
+        $category->articles()->sync([$kept->id, $removed->id]);
+        $removed->delete();
 
-        $this->assertSame([$fica->id], $category->articles->pluck('id')->all());
+        $this->assertSame([$kept->id], $category->articles->pluck('id')->all());
     }
 
     #[Test]
-    public function apagar_categoria_e_exclusao_logica()
+    public function deleting_a_category_is_a_soft_delete()
     {
         $category = Category::factory()->create();
         $category->delete();

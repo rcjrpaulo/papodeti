@@ -40,7 +40,7 @@ class CommentController extends Controller
      */
     public function store(CommentStoreRequest $request): RedirectResponse
     {
-        // O autor é sempre o usuário logado, mesmo que o formulário mande outro.
+        // The author is always the logged-in user, even if the form sends another one.
         Comment::create([...$request->validated(), 'user_id' => auth()->id()]);
 
         return redirect()->route('comments.index')->with('success', 'Comentário criado com sucesso !');

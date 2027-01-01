@@ -11,7 +11,7 @@ use Tests\TestCase;
 class VerificationControllerTest extends TestCase
 {
     #[Test]
-    public function controller_de_verificacao_exige_login_link_assinado_e_limite_de_tentativas()
+    public function the_verification_controller_requires_login_signed_link_and_attempt_limit()
     {
         $middleware = collect((new VerificationController)->getMiddleware())
             ->mapWithKeys(fn (array $item) => [$item['middleware'] => $item['options']])

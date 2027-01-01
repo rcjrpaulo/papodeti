@@ -22,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Fora de produção, relacionamento carregado um a um numa lista vira erro em vez de N+1 silencioso.
+        // Outside production, loading a relation one by one in a list raises an error instead of a silent N+1.
         Model::preventLazyLoading(! $this->app->isProduction());
     }
 }

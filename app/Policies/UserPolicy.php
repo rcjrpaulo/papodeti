@@ -9,7 +9,7 @@ use App\Models\User;
 class UserPolicy
 {
     /**
-     * Ninguém apaga a si mesmo.
+     * Nobody deletes themselves.
      */
     public function delete(User $user, User $target): bool
     {

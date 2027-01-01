@@ -17,48 +17,48 @@ class UserTest extends TestCase
     use RefreshDatabase;
 
     #[Test]
-    public function scope_admin_traz_so_administradores()
+    public function the_admin_scope_returns_only_administrators()
     {
         $admin = User::factory()->create(['is_admin' => true]);
-        $comum = User::factory()->create(['is_admin' => false]);
+        $regular = User::factory()->create(['is_admin' => false]);
 
         $this->assertSame([$admin->id], User::admin()->pluck('id')->all());
-        $this->assertSame([$comum->id], User::notAdmin()->pluck('id')->all());
+        $this->assertSame([$regular->id], User::notAdmin()->pluck('id')->all());
     }
 
     #[Test]
-    public function usuario_novo_nao_e_admin_por_padrao()
+    public function a_new_user_is_not_admin_by_default()
     {
-        $user = User::create(['name' => 'Novo', 'email' => 'novo@teste.com', 'password' => 'segredo']);
+        $user = User::create(['name' => 'New', 'email' => 'new@test.com', 'password' => 'secret']);
 
         $this->assertFalse((bool) $user->fresh()->is_admin);
     }
 
     #[Test]
-    public function usuario_tem_muitos_comentarios()
+    public function a_user_has_many_comments()
     {
         $user = User::factory()->create();
-        $outro = User::factory()->create();
+        $other = User::factory()->create();
         Article::factory()->create();
-        $meus = Comment::factory()->count(2)->create(['user_id' => $user->id]);
-        Comment::factory()->create(['user_id' => $outro->id]);
+        $mine = Comment::factory()->count(2)->create(['user_id' => $user->id]);
+        Comment::factory()->create(['user_id' => $other->id]);
 
-        $this->assertEqualsCanonicalizing($meus->pluck('id')->all(), $user->comments->pluck('id')->all());
+        $this->assertEqualsCanonicalizing($mine->pluck('id')->all(), $user->comments->pluck('id')->all());
     }
 
     #[Test]
-    public function senha_e_guardada_com_hash_e_nao_aparece_ao_converter_para_array()
+    public function the_password_is_stored_hashed_and_does_not_appear_when_converted_to_array()
     {
-        $user = User::factory()->create(['password' => 'segredo']);
+        $user = User::factory()->create(['password' => 'secret']);
 
-        $this->assertNotSame('segredo', $user->password);
-        $this->assertTrue(Hash::check('segredo', $user->password));
+        $this->assertNotSame('secret', $user->password);
+        $this->assertTrue(Hash::check('secret', $user->password));
         $this->assertArrayNotHasKey('password', $user->toArray());
         $this->assertArrayNotHasKey('remember_token', $user->toArray());
     }
 
     #[Test]
-    public function apagar_usuario_e_exclusao_logica()
+    public function deleting_a_user_is_a_soft_delete()
     {
         $user = User::factory()->create();
         $user->delete();
@@ -68,7 +68,7 @@ class UserTest extends TestCase
     }
 
     #[Test]
-    public function email_verified_at_vira_data()
+    public function email_verified_at_becomes_a_date()
     {
         $user = User::factory()->create(['email_verified_at' => '2021-02-24 10:00:00']);
 

@@ -8,7 +8,7 @@ Papo de TI ("IT talk"): a panel with login to manage **articles**, **categories*
 study project from 2021 (Laravel 7), now on Laravel 13. The screens are Blade with Bootstrap, rendered on the server; there
 is no API.
 
-The business rules are in `README.md` ("Business rules" section), each one with the file where it lives.
+The business rules are in `README.md` ("Regras de negócio" section), each one with the file where it lives.
 
 | File | When to read |
 | --- | --- |
@@ -20,7 +20,7 @@ The business rules are in `README.md` ("Business rules" section), each one with 
 
 ## Language
 
-Code, database, comments, tests, documentation and commits are in English. Text that the user reads on the screens and in the
+Code, database, comments, tests, technical documentation and commits are in English; `README.md` is in Portuguese. Text that the user reads on the screens and in the
 messages stays in Portuguese.
 
 ## Absolute constraints

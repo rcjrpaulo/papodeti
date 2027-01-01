@@ -1,8 +1,8 @@
 #!/usr/bin/env sh
-# Confere a formatação só dos arquivos PHP que entram no commit.
+# Checks the formatting of the PHP files in the commit only.
 git diff --cached --quiet --diff-filter=ACMR -- '*.php' && exit 0
 
-git diff --cached --name-only --diff-filter=ACMR -z -- '*.php' | xargs -0 .husky/com-php.sh vendor/bin/pint --test || {
-  echo "Formatação fora do padrão. Rode \".husky/com-php.sh composer format\", adicione os arquivos e faça o commit de novo." >&2
+git diff --cached --name-only --diff-filter=ACMR -z -- '*.php' | xargs -0 .husky/with-php.sh vendor/bin/pint --test || {
+  echo "Formatting does not follow the standard. Run \".husky/with-php.sh composer format\", stage the files and commit again." >&2
   exit 1
 }

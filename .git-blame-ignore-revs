@@ -1,2 +1,2 @@
-# Commits só de formatação. Ligue com: git config blame.ignoreRevsFile .git-blame-ignore-revs
+# Formatting-only commits. Enable with: git config blame.ignoreRevsFile .git-blame-ignore-revs
 7e7a7e0fd014b14ae31d8b0af290ce1d370c7b12

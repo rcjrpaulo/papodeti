@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "rcjrpaulo/papodeti",
     "type": "project",
-    "description": "Projeto de estudo em Laravel: artigos, categorias, comentários e usuários.",
+    "description": "Laravel study project: articles, categories, comments and users.",
     "keywords": [
         "laravel",
         "estudo"

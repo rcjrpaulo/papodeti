@@ -11,8 +11,8 @@ export default defineConfig({
     css: {
         preprocessorOptions: {
             scss: {
-                // O Bootstrap 5.3 ainda usa a sintaxe antiga do Sass (@import e funções
-                // globais); sem isto o build enche o terminal de avisos de depreciação.
+                // Bootstrap 5.3 still uses the old Sass syntax (@import and global
+                // functions); without this the build floods the terminal with deprecation warnings.
                 quietDeps: true,
                 silenceDeprecations: ['import'],
             },

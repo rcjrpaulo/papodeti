@@ -1,4 +1,4 @@
-# Imagem de desenvolvimento: PHP 8.6 (CLI) + extensões que o Laravel precisa + Composer.
+# Development image: PHP 8.6 (CLI) + the extensions Laravel needs + Composer.
 FROM php:8.6-cli
 
 RUN apt-get update \

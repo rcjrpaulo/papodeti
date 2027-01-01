@@ -2,9 +2,9 @@ includes:
     - vendor/larastan/larastan/extension.neon
 
 parameters:
-    # Nível mais alto, sem baseline: o que o analisador aponta é corrigido, não ignorado.
+    # Highest level, no baseline: what the analyser reports is fixed, not ignored.
     level: max
-    # tests/ fica de fora: lá o acesso direto a resultado que pode ser nulo é proposital, e quem acusa o erro é o próprio teste.
+    # tests/ is left out: direct access to a result that may be null is intentional there, and the test itself reports the error.
     paths:
         - app
         - bootstrap/app.php

@@ -1,2 +1,2 @@
 #!/usr/bin/env sh
-.husky/com-php.sh composer lint && .husky/com-php.sh composer analyse && .husky/com-php.sh composer test:coverage
+.husky/with-php.sh composer lint && .husky/with-php.sh composer analyse && .husky/with-php.sh composer test:coverage

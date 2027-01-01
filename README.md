@@ -238,3 +238,7 @@ O seed (`database/seeders`) cria o admin `admin@admin.com`, mais 11 usuários (t
 - `database/`: migrations, factories e seeders.
 - `resources/views`: telas em Blade com Bootstrap.
 - `tests/Feature`: testes de cada rota. `tests/Unit`: testes dos models.
+
+## Licença
+
+[MIT](LICENSE).

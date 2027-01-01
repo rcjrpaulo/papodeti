@@ -1,20 +1,20 @@
-# Banco de dados
+# Database
 
-SQLite em `database/database.sqlite` por padrão; MySQL pelo `.env`. O código precisa funcionar nos dois.
+SQLite at `database/database.sqlite` by default; MySQL through `.env`. The code has to work on both.
 
 ```
 users 1--n articles 1--n comments n--1 users
-articles n--n categories              (tabela article_category)
+articles n--n categories              (article_category table)
 ```
 
-- `users`, `articles` e `categories` usam `SoftDeletes`; `comments`, não.
-- Quem apaga um usuário não apaga os artigos e comentários dele: o relacionamento `user` passa a devolver nulo.
-- A regra de validação `exists` não ignora registros apagados logicamente. Hoje dá para ligar um artigo a uma categoria
-  apagada enviando o id direto. É um limite conhecido; as telas só oferecem os registros ativos.
-- `Comment::userAdmin` e `userNotAdmin` são o mesmo autor filtrado por `is_admin`: um dos dois é sempre nulo.
+- `users`, `articles` and `categories` use `SoftDeletes`; `comments` does not.
+- Deleting a user does not delete their articles and comments: the `user` relation starts to return null.
+- The `exists` validation rule does not ignore soft-deleted records. Today it is possible to link an article to a deleted
+  category by sending the id directly. It is a known limit; the screens only offer the active records.
+- `Comment::userAdmin` and `userNotAdmin` are the same author filtered by `is_admin`: one of the two is always null.
 
-## Mudanças
+## Changes
 
-- Migration já publicada não é editada: crie outra (exemplo: `2026_12_24_000000_add_uuid_to_failed_jobs_table.php`).
-- Mudou a tabela, mude junto a factory, `#[Fillable]` e o seeder. `DatabaseSeederTest` confere o conteúdo do seed.
-- `php artisan migrate:fresh --seed` apaga o banco local. Rode só quando a pessoa pedir.
+- A published migration is not edited: create another one (example: `2026_12_24_000000_add_uuid_to_failed_jobs_table.php`).
+- When a table changes, change the factory, `#[Fillable]` and the seeder with it. `DatabaseSeederTest` checks the seeded content.
+- `php artisan migrate:fresh --seed` erases the local database. Run it only when the person asks.

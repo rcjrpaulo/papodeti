@@ -1,61 +1,62 @@
-# Arquitetura
+# Architecture
 
-MVC do Laravel com telas no servidor. O framework já dá as camadas, e o projeto não cria outras.
+Laravel MVC with server-side screens. The framework already provides the layers, and the project does not create others.
 
 ```
-rota (routes/web.php)
-  -> middleware auth
-    -> Form Request (valida; se falhar, volta para o formulário com os erros)
-      -> controller (coordena; pergunta à Policy quando a ação depende de quem pede)
-        -> model Eloquent (dados, relacionamentos, scopes)
-      -> view Blade, ou redirecionamento com aviso
+route (routes/web.php)
+  -> auth middleware
+    -> Form Request (validates; on failure, goes back to the form with the errors)
+      -> controller (coordinates; asks the Policy when the action depends on who is asking)
+        -> Eloquent model (data, relations, scopes)
+      -> Blade view, or redirect with a notice
 ```
 
-O model não conhece HTTP. A view recebe os dados prontos: relacionamento usado na tela é carregado no controller com
-`with()` ou `load()`.
+The model knows nothing about HTTP. The view receives the data ready: a relation used on the screen is loaded in the
+controller with `with()` or `load()`.
 
-## Onde colocar cada coisa
+## Where each thing goes
 
-| Preciso de | Vai em | Exemplo real |
+| I need | Goes in | Real example |
 | --- | --- | --- |
-| Validar formulário | `app/Http/Requests/<Recurso><Ação>Request.php` | `ArticleStoreRequest`, `CommentUpdateRequest` |
-| Regra "quem pode" | Policy | `UserPolicy::delete`, consultada por `Gate::denies` em `UserController::destroy` |
-| Filtro reutilizável | Scope no model | `User::admin()`, `User::notAdmin()` |
-| Valor derivado | Accessor no model | `$article->titulo_maiusculo` |
-| Relacionamento | Model | `Article::categories`, `Comment::userAdmin` |
-| Aviso depois de salvar | `redirect()->route(...)->with('success', '...')` | Mostrado por `layouts/message.blade.php` |
-| Lista de erros do formulário | `@include('layouts.errors')` | Todas as telas de criação e edição |
+| To validate a form | `app/Http/Requests/<Resource><Action>Request.php` | `ArticleStoreRequest`, `CommentUpdateRequest` |
+| A "who can" rule | Policy | `UserPolicy::delete`, queried through `Gate::denies` in `UserController::destroy` |
+| A reusable filter | Model scope | `User::admin()`, `User::notAdmin()` |
+| A derived value | Model accessor | `$article->uppercase_title` |
+| A relation | Model | `Article::categories`, `Comment::userAdmin` |
+| A notice after saving | `redirect()->route(...)->with('success', '...')` | Shown by `layouts/message.blade.php` |
+| The list of form errors | `@include('layouts.errors')` | Every create and edit screen |
 
-Controller tem os métodos REST e poucas linhas. Classe de ação ou serviço só quando aparecer uma regra que envolva mais
-de um model; hoje nenhuma pede isso.
+Controllers have the REST methods and few lines. An action or service class only when a rule involving more than one model
+shows up; no rule needs it today.
 
-## Decisões que valem saber
+## Decisions worth knowing
 
-- **Validação de criação e de edição são classes separadas.** Na criação os campos são obrigatórios; na edição usam
-  `sometimes`, porque o que não é enviado fica como estava.
-- **Ligar artigos e categorias tem dois controllers**, um para cada lado: `ArticleCategoryController` (categorias do
-  artigo) e `CategoryArticleController` (artigos da categoria). Os dois usam `sync`, que troca a lista inteira.
-- **`Gate::denies` em vez de `authorize`** ao apagar usuário: `authorize` responderia 403, e a regra pede voltar para a
-  lista com um aviso.
-- **`Model::preventLazyLoading`** em `AppServiceProvider`: fora de produção, relacionamento carregado um a um dentro de uma
-  lista vira erro. Carregue antes, no controller.
-- **Controllers de `Auth/`** são os do `laravel/ui`. O comportamento vem dos traits do pacote; só mude o que for do
-  projeto, como `LoginController::authenticated`, que leva sempre para `/home`.
-- **`UserController::create` e `store`** só devolvem a pessoa para a tela anterior: usuário novo nasce pelo cadastro.
+- **Create and update validation are separate classes.** On create the fields are required; on update they use
+  `sometimes`, because what is not sent stays as it was.
+- **Linking articles and categories has two controllers**, one for each side: `ArticleCategoryController` (categories of the
+  article) and `CategoryArticleController` (articles of the category). Both use `sync`, which replaces the whole list.
+- **`Gate::denies` instead of `authorize`** when deleting a user: `authorize` would answer 403, and the rule asks to go back to
+  the list with a notice.
+- **`Model::preventLazyLoading`** in `AppServiceProvider`: outside production, loading a relation one by one inside a list
+  raises an error. Load it beforehand, in the controller.
+- **The `Auth/` controllers** are the ones from `laravel/ui`. The behavior comes from the package traits; change only what
+  belongs to the project, such as `LoginController::authenticated`, which always leads to `/home`.
+- **`UserController::create` and `store`** only send the person back to the previous screen: a new user is born through
+  registration.
 
-## Criar um recurso novo
+## Creating a new resource
 
-Migration, model e factory; `<Recurso>StoreRequest` e `<Recurso>UpdateRequest`; controller de recurso; rota dentro do
-grupo `auth`; pasta de views seguindo `resources/views/categories`; teste em `tests/Feature`; regras no `README.md`.
+Migration, model and factory; `<Resource>StoreRequest` and `<Resource>UpdateRequest`; resource controller; route inside the
+`auth` group; views folder following `resources/views/categories`; test in `tests/Feature`; rules in `README.md`.
 
-## Referências
+## References
 
-Documentação oficial consultada para as decisões acima:
+Official documentation consulted for the decisions above:
 
-- Laravel 13: [estrutura de pastas](https://laravel.com/docs/13.x/structure),
-  [validação e Form Requests](https://laravel.com/docs/13.x/validation#form-request-validation),
-  [autorização](https://laravel.com/docs/13.x/authorization),
-  [carregamento de relacionamentos](https://laravel.com/docs/13.x/eloquent-relationships#preventing-lazy-loading),
-  [testes HTTP](https://laravel.com/docs/13.x/http-tests)
-- Ferramentas: [Pint](https://laravel.com/docs/13.x/pint), [Larastan](https://github.com/larastan/larastan),
-  [cobertura no PHPUnit](https://docs.phpunit.de/en/13.1/code-coverage.html)
+- Laravel 13: [directory structure](https://laravel.com/docs/13.x/structure),
+  [validation and Form Requests](https://laravel.com/docs/13.x/validation#form-request-validation),
+  [authorization](https://laravel.com/docs/13.x/authorization),
+  [loading relations](https://laravel.com/docs/13.x/eloquent-relationships#preventing-lazy-loading),
+  [HTTP tests](https://laravel.com/docs/13.x/http-tests)
+- Tools: [Pint](https://laravel.com/docs/13.x/pint), [Larastan](https://github.com/larastan/larastan),
+  [PHPUnit coverage](https://docs.phpunit.de/en/13.1/code-coverage.html)

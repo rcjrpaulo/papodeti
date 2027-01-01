@@ -2,79 +2,79 @@
 
 [![CI](https://github.com/rcjrpaulo/papodeti/actions/workflows/ci.yml/badge.svg)](https://github.com/rcjrpaulo/papodeti/actions/workflows/ci.yml)
 
-Projeto de estudo em Laravel, criado em 2021: um painel simples, com login, para cadastrar
-**artigos**, **categorias**, **comentários** e **usuários**. Serviu para praticar migrations,
-factories, seeders, relacionamentos do Eloquent (um-para-muitos e muitos-para-muitos), scopes,
-accessors e testes (TDD).
+A Laravel study project, created in 2021: a simple panel, with login, to manage
+**articles**, **categories**, **comments** and **users**. It was used to practice migrations,
+factories, seeders, Eloquent relations (one-to-many and many-to-many), scopes,
+accessors and tests (TDD). The name means "IT talk" and the interface is in Brazilian Portuguese.
 
-Em dezembro de 2026 o projeto foi atualizado do Laravel 7 para as versões atuais de tudo.
+In December 2026 the project was updated from Laravel 7 to the current versions of everything.
 
-## Telas
+## Screens
 
-Prints do projeto rodando localmente, com dados fictícios.
+Screenshots of the project running locally, with fictitious data.
 
-<img src="docs/prints/artigos.png" alt="Lista de artigos com as ações de cada um" width="800">
+<img src="docs/screenshots/articles.png" alt="List of articles with the actions of each one" width="800">
 
-| Novo artigo | Categorias | Comentários |
+| New article | Categories | Comments |
 | --- | --- | --- |
-| <img src="docs/prints/novo-artigo.png" alt="Formulário de criação de artigo" height="300"> | <img src="docs/prints/categorias.png" alt="Lista de categorias" height="300"> | <img src="docs/prints/comentarios.png" alt="Lista de comentários" height="300"> |
+| <img src="docs/screenshots/new-article.png" alt="Form to create an article" height="300"> | <img src="docs/screenshots/categories.png" alt="List of categories" height="300"> | <img src="docs/screenshots/comments.png" alt="List of comments" height="300"> |
 
-## Destaques técnicos
+## Technical highlights
 
-- **Laravel idiomático**: validação em Form Requests, "quem pode" em Policy, filtros em scopes do Eloquent e controllers
-  que só coordenam.
-- **Atualização de seis versões do Laravel** (7 para 13), de Laravel Mix para Vite e de Bootstrap 4 para 5.
-- **Testes de comportamento**: cada rota é exercitada com sucesso, erro de validação e acesso sem login, em SQLite na
-  memória. Cobertura mínima de 99%, exigida pela CI.
-- **Análise estática no nível máximo** (Larastan), sem baseline, e `strict_types` em todos os arquivos.
+- **Idiomatic Laravel**: validation in Form Requests, "who can" in a Policy, filters in Eloquent scopes and controllers
+  that only coordinate.
+- **An upgrade across six Laravel versions** (7 to 13), from Laravel Mix to Vite and from Bootstrap 4 to 5.
+- **Behavior tests**: each route is exercised with success, validation error and access without a login, on in-memory
+  SQLite. Minimum coverage of 99%, required by CI.
+- **Static analysis at the maximum level** (Larastan), no baseline, and `strict_types` in every file.
 
-Como as peças se encaixam e por quê: [`docs/agents/architecture.md`](docs/agents/architecture.md).
+How the pieces fit together and why: [`docs/agents/architecture.md`](docs/agents/architecture.md).
 
 ## Stack
 
-| O quê | Versão |
+| What | Version |
 | --- | --- |
 | PHP | 8.6 |
 | Laravel | 13 |
-| laravel/ui (telas de login e cadastro) | 4 |
+| laravel/ui (login and registration screens) | 4 |
 | PHPUnit | 13 |
-| Larastan (análise estática) | 3 |
+| Larastan (static analysis) | 3 |
 | Vite + laravel-vite-plugin | 8 / 3 |
 | Bootstrap | 5.3 |
-| Sass | 1.x (o Vite 8 e o Bootstrap 5 ainda não aceitam o Sass 2) |
-| Node (só para compilar o front-end) | 22 ou mais novo |
-| Banco de dados | SQLite (padrão) ou MySQL |
+| Sass | 1.x (Vite 8 and Bootstrap 5 do not accept Sass 2 yet) |
+| Node (only to compile the front end) | 22 or newer |
+| Database | SQLite (default) or MySQL |
 
-## Como rodar com Docker
+## How to run with Docker
 
-Não precisa ter PHP nem Composer instalados, só o Docker. O `Dockerfile` monta uma imagem com
-PHP 8.6, as extensões que o Laravel precisa e o Composer.
+PHP and Composer do not need to be installed, only Docker. The `Dockerfile` builds an image with
+PHP 8.6, the extensions Laravel needs and Composer.
 
 ```bash
-# 1. Imagem com PHP e Composer
+# 1. Image with PHP and Composer
 docker build -t papodeti .
 
-# 2. Dependências do PHP e configuração
+# 2. PHP dependencies and configuration
 docker run --cpus=2 --memory=2g --rm -v "$PWD":/app papodeti composer install
 cp .env.example .env
 docker run --cpus=2 --memory=2g --rm -v "$PWD":/app papodeti php artisan key:generate
 
-# 3. Banco (SQLite em database/database.sqlite) com dados de exemplo
+# 3. Database (SQLite at database/database.sqlite) with sample data
 docker run --cpus=2 --memory=2g --rm -v "$PWD":/app papodeti php artisan migrate:fresh --seed
 
-# 4. Front-end (CSS e JS em public/build)
+# 4. Front end (CSS and JS in public/build)
 docker run --cpus=2 --memory=2g --rm -v "$PWD":/app -w /app node:24-alpine sh -c "npm ci && npm run build"
 
-# 5. Servidor em http://localhost:8000
+# 5. Server at http://localhost:8000
 docker run --cpus=2 --memory=2g --rm -p 8000:8000 -v "$PWD":/app papodeti
 ```
 
-Login de exemplo criado pelo seed: `admin@admin.com`, senha `admin`.
+Sample login created by the seed: `admin@admin.com`, password `admin`.
 
-## Como rodar sem Docker
+## How to run without Docker
 
-Precisa de PHP 8.4 ou mais novo (com as extensões `mbstring` e `pdo_sqlite`), Composer e Node 22
-ou mais novo.
+It needs PHP 8.4 or newer (with the `mbstring` and `pdo_sqlite` extensions), Composer and Node 22
+or newer.
 
 ```bash
 composer install
@@ -86,155 +86,155 @@ npm run build
 php artisan serve
 ```
 
-Para mexer no front-end com recarga automática, rode `npm run dev` junto com o `php artisan serve`.
+To work on the front end with automatic reload, run `npm run dev` along with `php artisan serve`.
 
-Para usar MySQL no lugar do SQLite, troque as variáveis `DB_*` no `.env` (a imagem do Docker já
-tem a extensão `pdo_mysql`).
+To use MySQL instead of SQLite, change the `DB_*` variables in `.env` (the Docker image already
+has the `pdo_mysql` extension).
 
-## Testes
+## Tests
 
-Os testes usam SQLite em memória e não dependem do build do front-end.
+The tests use in-memory SQLite and do not depend on the front-end build.
 
 ```bash
-# com Docker
+# with Docker
 docker run --cpus=2 --memory=2g --rm -v "$PWD":/app papodeti php artisan test
 
-# sem Docker
+# without Docker
 php artisan test
 ```
 
-### Cobertura
+### Coverage
 
-`composer test:coverage` roda os testes medindo a cobertura e **falha se ela ficar abaixo de 99%**.
-Entram na conta `app/`, `routes/`, `database/factories` e `database/seeders`. Ficam de fora
-`config/`, `bootstrap/`, as migrations e as telas (Blade), que não têm regra do projeto em PHP.
+`composer test:coverage` runs the tests measuring coverage and **fails if it is below 99%**.
+It counts `app/`, `routes/`, `database/factories` and `database/seeders`. `config/`, `bootstrap/`,
+the migrations and the screens (Blade) are left out, because they have no project rules in PHP.
 
-Precisa da extensão pcov ou Xdebug. Com Docker, o `Dockerfile.coverage` já traz o pcov (em PHP 8.5,
-porque o pcov ainda não tem versão estável para o PHP 8.6):
+It needs the pcov or Xdebug extension. With Docker, `Dockerfile.coverage` already brings pcov (on PHP 8.5,
+because pcov has no stable version for PHP 8.6 yet):
 
 ```bash
-docker build -t papodeti-cobertura -f Dockerfile.coverage .
-docker run --cpus=2 --memory=2g --rm -v "$PWD":/app papodeti-cobertura
+docker build -t papodeti-coverage -f Dockerfile.coverage .
+docker run --cpus=2 --memory=2g --rm -v "$PWD":/app papodeti-coverage
 ```
 
-Sem Docker, com pcov, aponte o `pcov.directory` do `php.ini` para a pasta do projeto (o padrão dele
-olha só para `app/`) e rode `composer test:coverage`. Para ver o relatório do PHPUnit com classes,
-métodos e linhas: `vendor/bin/phpunit --coverage-text`.
+Without Docker, with pcov, point `pcov.directory` in `php.ini` to the project folder (by default it
+only looks at `app/`) and run `composer test:coverage`. To see the PHPUnit report with classes,
+methods and lines: `vendor/bin/phpunit --coverage-text`.
 
-## Desenvolvimento
+## Development
 
-| Comando | O que faz |
+| Command | What it does |
 | --- | --- |
-| `composer lint` | Confere a formatação |
-| `composer format` | Corrige a formatação |
-| `composer analyse` | Análise estática com Larastan, no nível máximo |
-| `composer test:coverage` | Testes com cobertura mínima de 99% |
-| `npm run build` | Compila o front-end |
+| `composer lint` | Checks the formatting |
+| `composer format` | Fixes the formatting |
+| `composer analyse` | Static analysis with Larastan, at the maximum level |
+| `composer test:coverage` | Tests with a minimum coverage of 99% |
+| `npm run build` | Compiles the front end |
 
-Ligue os hooks do Git uma vez, depois de clonar (o `.npmrc` não deixa o npm fazer isso sozinho):
+Enable the Git hooks once, after cloning (`.npmrc` does not let npm do it by itself):
 
 ```bash
 npm ci && npm run prepare
 ```
 
-Eles conferem a mensagem do commit (Conventional Commits), a formatação dos arquivos alterados e, no
-push, lint, análise e cobertura. Sem PHP na máquina, os hooks usam a imagem Docker
-`papodeti-cobertura` criada acima. O mesmo vale para os comandos do Composer:
-`.husky/com-php.sh composer lint`.
+They check the commit message (Conventional Commits), the formatting of the changed files and, on
+push, lint, analysis and coverage. Without PHP on the machine, the hooks use the Docker image
+`papodeti-coverage` built above. The same goes for the Composer commands:
+`.husky/with-php.sh composer lint`.
 
-Arquitetura, convenções de teste e regras para quem contribui (pessoas e agentes de IA):
+Architecture, test conventions and rules for contributors (people and AI agents):
 [`AGENTS.md`](AGENTS.md).
 
-## Regras de negócio
+## Business rules
 
-Cada regra aponta para o arquivo onde ela está no código.
+Each rule points to the file where it is in the code.
 
-### Acesso
+### Access
 
-- A página inicial, o login, o cadastro e o "esqueci minha senha" são públicos. Todo o resto exige
-  login; sem login, a pessoa é mandada para `/login` (`routes/web.php`).
-- Qualquer pessoa pode se cadastrar. Nome obrigatório (até 255 letras), e-mail válido e que ainda não
-  exista, senha com pelo menos 8 caracteres e digitada duas vezes
+- The start page, the login, the registration and "forgot my password" are public. Everything else requires
+  a login; without one, the person is sent to `/login` (`routes/web.php`).
+- Anyone can register. Required name (up to 255 characters), valid email that does not exist
+  yet, password with at least 8 characters and typed twice
   (`app/Http/Controllers/Auth/RegisterController.php`).
-- Quem se cadastra nunca entra como admin: o cadastro só grava nome, e-mail e senha, e `is_admin`
-  nasce falso (`RegisterController::create` e a migration de `users`).
-- Depois do login a pessoa vai sempre para `/home` (`LoginController::authenticated`). Depois de
-  5 senhas erradas seguidas, o login fica bloqueado por 1 minuto (padrão do `laravel/ui`).
-- Não existe nível de permissão. Qualquer usuário logado vê, cria, edita e apaga tudo. O campo
-  `is_admin` é só uma informação do usuário e não bloqueia nada. A única Policy é a que impede apagar a
-  si mesmo.
-- A confirmação de e-mail não está ligada (`Auth::routes()` sem a opção `verify`).
+- Whoever registers never comes in as an admin: registration only stores name, email and password, and `is_admin`
+  is born false (`RegisterController::create` and the `users` migration).
+- After the login the person always goes to `/home` (`LoginController::authenticated`). After
+  5 wrong passwords in a row, the login is blocked for 1 minute (`laravel/ui` default).
+- There are no permission levels. Any logged-in user sees, creates, edits and deletes everything. The
+  `is_admin` field is just a piece of information about the user and blocks nothing. The only Policy is the one that prevents
+  deleting yourself.
+- Email confirmation is not enabled (`Auth::routes()` without the `verify` option).
 
-### Usuários
+### Users
 
-- O painel não cria usuário: `/users/create` e `POST /users` só devolvem a pessoa para a tela
-  anterior. Usuário novo só pelo cadastro (`UserController::create` e `store`).
-- Para editar: nome obrigatório; e-mail obrigatório, válido e que não seja de outro usuário (pode
-  manter o próprio); campo admin obrigatório (`app/Http/Requests/UserUpdateRequest.php`). Essa tela
-  não muda a senha.
-- Ninguém apaga a si mesmo (`app/Policies/UserPolicy.php`).
-- Apagar usuário é exclusão lógica (`SoftDeletes` em `app/Models/User.php`): ele some das listas,
-  não consegue mais entrar, e os artigos e comentários dele continuam, com o autor em branco.
-- `User::admin()` e `User::notAdmin()` filtram quem é e quem não é admin.
-- A senha é guardada com hash e nunca aparece quando o usuário vira array ou JSON.
-- Um usuário tem muitos comentários (`User::comments`).
+- The panel does not create users: `/users/create` and `POST /users` only send the person back to the previous
+  screen. New users only come through registration (`UserController::create` and `store`).
+- To edit: required name; required email, valid and not belonging to another user (they may
+  keep their own); required admin field (`app/Http/Requests/UserUpdateRequest.php`). That screen
+  does not change the password.
+- Nobody deletes themselves (`app/Policies/UserPolicy.php`).
+- Deleting a user is a soft delete (`SoftDeletes` in `app/Models/User.php`): they disappear from the lists,
+  can no longer log in, and their articles and comments remain, with a blank author.
+- `User::admin()` and `User::notAdmin()` filter who is and who is not an admin.
+- The password is stored hashed and never appears when the user becomes an array or JSON.
+- A user has many comments (`User::comments`).
 
-### Artigos
+### Articles
 
-- Título e conteúdo são obrigatórios (`app/Http/Requests/ArticleStoreRequest.php`). O autor é sempre o usuário logado, mesmo que o formulário
-  mande outro (`ArticleController::store`).
-- Na edição, o que for enviado não pode vir vazio. Dá para trocar o autor, desde que o usuário
-  exista (`app/Http/Requests/ArticleUpdateRequest.php`).
-- Apagar artigo é exclusão lógica; os comentários dele continuam (`app/Models/Article.php`).
-- Um artigo pertence a um usuário, tem muitos comentários e muitas categorias (tabela
-  `article_category`).
-- `$article->titulo_maiusculo` devolve o título em letras maiúsculas.
+- Title and content are required (`app/Http/Requests/ArticleStoreRequest.php`). The author is always the logged-in user, even if the form
+  sends another one (`ArticleController::store`).
+- On update, what is sent cannot be empty. The author can be changed, as long as the user
+  exists (`app/Http/Requests/ArticleUpdateRequest.php`).
+- Deleting an article is a soft delete; its comments remain (`app/Models/Article.php`).
+- An article belongs to a user, has many comments and many categories (`article_category`
+  table).
+- `$article->uppercase_title` returns the title in upper case.
 
-### Categorias
+### Categories
 
-- Nome obrigatório (`CategoryStoreRequest` e `CategoryUpdateRequest`, em `app/Http/Requests`).
-- Apagar categoria é exclusão lógica; ela some das listas e das categorias dos artigos
+- Required name (`CategoryStoreRequest` and `CategoryUpdateRequest`, in `app/Http/Requests`).
+- Deleting a category is a soft delete; it disappears from the lists and from the categories of the articles
   (`app/Models/Category.php`).
-- Artigos e categorias se ligam nos dois sentidos: "categorias do artigo"
-  (`ArticleCategoryController`) e "artigos da categoria" (`CategoryArticleController`). Salvar
-  troca a lista inteira pelo que estiver marcado; sem nada marcado, todas as ligações saem. Só
-  entram artigos e categorias que existem.
+- Articles and categories are linked in both directions: "categories of the article"
+  (`ArticleCategoryController`) and "articles of the category" (`CategoryArticleController`). Saving
+  replaces the whole list with what is checked; with nothing checked, every link is removed. Only
+  articles and categories that exist are accepted.
 
-### Comentários
+### Comments
 
-- Texto e artigo são obrigatórios, e o artigo precisa existir
-  (`app/Http/Requests/CommentStoreRequest.php`). O autor é sempre o usuário logado
+- Text and article are required, and the article has to exist
+  (`app/Http/Requests/CommentStoreRequest.php`). The author is always the logged-in user
   (`CommentController::store`).
-- Na edição dá para mudar o texto, o artigo e o autor, desde que existam
+- On update the text, the article and the author can be changed, as long as they exist
   (`app/Http/Requests/CommentUpdateRequest.php`).
-- Apagar comentário apaga de verdade, sem exclusão lógica (`app/Models/Comment.php`).
-- A lista mostra só os 30 primeiros caracteres de cada comentário
+- Deleting a comment really deletes it, with no soft delete (`app/Models/Comment.php`).
+- The list shows only the first 30 characters of each comment
   (`resources/views/comments/index.blade.php`).
-- `$comment->userAdmin` devolve o autor só se ele for admin; `$comment->userNotAdmin`, só se não for.
+- `$comment->userAdmin` returns the author only if they are an admin; `$comment->userNotAdmin`, only if they are not.
 
-### Dados de exemplo
+### Sample data
 
-O seed (`database/seeders`) cria o admin `admin@admin.com`, mais 11 usuários (todos com a senha
-`admin`), 30 categorias, 200 artigos com até duas categorias cada e 300 comentários.
+The seed (`database/seeders`) creates the admin `admin@admin.com`, 11 more users (all with the password
+`admin`), 30 categories, 200 articles with up to two categories each and 300 comments.
 
-## Correções feitas na revisão de dezembro de 2026
+## Fixes made in the December 2026 review
 
-- Editar um usuário sem trocar o e-mail dava "e-mail já existe". Agora o próprio e-mail é aceito.
-- Enviar formulário de artigo, categoria ou comentário com campo vazio, ou ligar um artigo a uma
-  categoria que não existe, dava erro 500. Agora volta para o formulário com a mensagem do erro.
-- Os formulários passaram a mostrar os erros de validação (antes a tela voltava sem dizer nada).
-- As telas de detalhe e de edição do artigo mostravam o título no campo "Autor". Agora mostram o
-  nome do autor.
-- O login não trocava o identificador da sessão nem zerava a contagem de senhas erradas. Agora faz
-  as duas coisas e continua levando para `/home`.
+- Editing a user without changing the email failed with "email already exists". Now their own email is accepted.
+- Submitting an article, category or comment form with an empty field, or linking an article to a
+  category that does not exist, gave a 500 error. Now it goes back to the form with the error message.
+- The forms started to show the validation errors (before, the screen came back without saying anything).
+- The article details and edit screens showed the title in the "Autor" (author) field. Now they show the
+  name of the author.
+- The login did not change the session identifier nor reset the count of wrong passwords. Now it does
+  both and still leads to `/home`.
 
-## Estrutura
+## Structure
 
-- `app/Models`: `User`, `Article`, `Category` e `Comment`.
-- `app/Http/Controllers`: um controller por recurso, mais os dois que ligam artigos e categorias.
-- `app/Http/Requests`: a validação de cada formulário.
-- `app/Policies`: quem pode apagar um usuário.
-- `routes/web.php`: todas as rotas; fora a página inicial e o login, tudo exige usuário logado.
-- `database/`: migrations, factories e seeders.
-- `resources/views`: telas em Blade com Bootstrap.
-- `tests/Feature`: testes de cada rota. `tests/Unit`: testes dos models.
+- `app/Models`: `User`, `Article`, `Category` and `Comment`.
+- `app/Http/Controllers`: one controller per resource, plus the two that link articles and categories.
+- `app/Http/Requests`: the validation of each form.
+- `app/Policies`: who can delete a user.
+- `routes/web.php`: every route; apart from the start page and the login, everything requires a logged-in user.
+- `database/`: migrations, factories and seeders.
+- `resources/views`: Blade screens with Bootstrap.
+- `tests/Feature`: tests of each route. `tests/Unit`: tests of the models.
